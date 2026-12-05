@@ -1,0 +1,20 @@
+# Valgrind suppressions for the php-libvips suite (scripts/docker-test.sh valgrind).
+#
+# Only one-time, process-lifetime allocations of GLib and libvips belong here: each entry says what
+# the allocation is and why it is not a leak. Anything the extension allocates per call must never
+# be suppressed.
+#
+# GLib 2.88 (Ubuntu 26.04) embeds libsysprof-capture, which allocates 24 bytes per thread at the
+# thread's first g_thread_new() and keeps them only in thread-local storage. libvips' idle workers exit
+# after 15 s; a pcntl_fork() child forked while one is exiting (test 117b) inherits the block with no
+# thread left to own it, so valgrind reports it in that child, intermittently. It is one block, never in
+# the parent and never growing. Matched only through vips_g_thread_new, inside libglib.
+{
+   glib-sysprof-thread-block-inherited-by-a-forked-child
+   Memcheck:Leak
+   match-leak-kinds: definite
+   fun:calloc
+   obj:*libglib-2.0.so*
+   ...
+   fun:vips_g_thread_new
+}

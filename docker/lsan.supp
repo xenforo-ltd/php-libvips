@@ -1,0 +1,7 @@
+# LeakSanitizer suppressions for the php-libvips suite (scripts/docker-test.sh asan).
+#
+# Only one-time, process-lifetime allocations of GLib and libvips belong here: each entry says what
+# the allocation is and why it is not a leak. Anything the extension allocates per call must never
+# be suppressed.
+#
+# None are needed today: the full suite runs clean without any (December 2026, libvips 8.18).
