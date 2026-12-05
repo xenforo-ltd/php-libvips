@@ -140,15 +140,16 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 Each commit should build and pass the tests. Add a test with every fix and feature.
 
-CI runs on every pull request. Valgrind runs nightly and before each release; add the `valgrind` label
+CI runs on every pull request. Valgrind runs nightly when `main` has changed; add the `valgrind` label
 to a pull request to run it there too. A maintainer approves each CI run for pull requests from outside contributors.
 
 ## Making a release
 
 1. Set `PHP_VIPS_VERSION` in `php_libvips.h` to the new version.
 2. Update the changelog: `git cliff --tag vX.Y.Z -o CHANGELOG.md`.
-3. Commit both as `chore(release): X.Y.Z`.
-4. Tag and push: `git tag -s vX.Y.Z -m vX.Y.Z && git push origin main vX.Y.Z`.
+3. Commit both as `chore(release): X.Y.Z` and push `main`.
+4. Run Valgrind on that commit (`gh workflow run valgrind.yml`) and wait for it to pass.
+5. Tag and push: `git tag -s vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
 
-The release workflow checks the version and changelog, runs the tests and Valgrind, and creates the
-GitHub release. Versions below 1.0 are marked as pre-releases.
+The release workflow checks the version and changelog, checks that Valgrind passed on the tagged commit,
+runs the tests, and creates the GitHub release. Versions below 1.0 are marked as pre-releases.

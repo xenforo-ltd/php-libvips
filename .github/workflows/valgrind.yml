@@ -1,21 +1,20 @@
 name: Valgrind
 
 # Valgrind takes much longer than the rest of CI, so it runs nightly (when main has changed), on a
-# pull request labelled "valgrind", by hand, and from the release workflow before every release.
+# pull request labelled "valgrind", and by hand. The release workflow requires a passing run on the
+# commit it releases.
 on:
   schedule:
     - cron: "17 3 * * *"
   pull_request:
     types: [labeled, synchronize]
   workflow_dispatch:
-  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  # github.workflow is the caller's when release.yml runs this, so its runs don't cancel these.
-  group: valgrind-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: valgrind-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -56,8 +55,7 @@ jobs:
         (github.event_name == 'schedule' && needs.changed.outputs.run == 'true') ||
         (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'valgrind') &&
           (github.event.action == 'synchronize' || github.event.label.name == 'valgrind')) ||
-        github.event_name == 'workflow_dispatch' ||
-        github.event_name == 'push'
+        github.event_name == 'workflow_dispatch'
       )
     # Valgrind's x86-64 support is the most complete; there is no arm64 run.
     runs-on: ubuntu-26.04

@@ -1,7 +1,8 @@
 name: Release
 
-# A pushed v* tag is released once its version matches php_libvips.h, CHANGELOG.md has its section, and
-# CI and Valgrind pass. Running it by hand with a version checks the same things without releasing.
+# A pushed v* tag is released once its version matches php_libvips.h, CHANGELOG.md has its section, the
+# Valgrind workflow has already passed on the tagged commit, and CI passes. Running it by hand with a
+# version checks the same things on the branch's last commit without releasing.
 on:
   push:
     tags: ["v*"]
@@ -11,7 +12,7 @@ on:
         description: Version to check, such as 0.2.0 (dry run; nothing is released)
         required: true
 
-# The called workflows' jobs can't be given more than this; Valgrind's nightly check reads runs.
+# The CI workflow's jobs can't be given more than this; the Valgrind check reads runs.
 permissions:
   actions: read
   contents: read
@@ -62,8 +63,27 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   valgrind:
-    needs: check
-    uses: ./.github/workflows/valgrind.yml
+    name: Valgrind passed on this commit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # A run counts only if all four shards ran and passed: a pull request run without the label,
+        # or a nightly run on an unchanged main, succeeds with its Valgrind jobs skipped.
+        run: |
+          for id in $(gh run list --workflow valgrind.yml --commit "$GITHUB_SHA" --status success -L 20 \
+            --json databaseId --jq '.[].databaseId'); do
+            passed="$(gh run view "$id" --json jobs \
+              --jq '[.jobs[] | select(.name | startswith("valgrind (")) | select(.conclusion == "success")] | length')"
+            if [ "$passed" = 4 ]; then
+              echo "Valgrind passed on $GITHUB_SHA: $(gh run view "$id" --json url --jq .url)"
+              exit 0
+            fi
+          done
+          echo "::error::Valgrind hasn't passed on $GITHUB_SHA. Run it on main first (gh workflow run valgrind.yml), wait for it to pass, then run this again."
+          exit 1
 
   release:
     name: GitHub release
