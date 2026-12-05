@@ -57,6 +57,18 @@ final class Image
 
     public function colourspace(): string {}
 
+    // Multiplies the alpha band by $factor (0 to 1), adding an opaque one first when there is none.
+    public function multiplyAlpha(float $factor): Image {}
+
+    // Composites the image onto $background (as for blank()) and drops the alpha band: the image
+    // becomes 8-bit sRGB (8-bit b-w when it was grey and $background is grey). $background must be
+    // opaque: a colour with alpha below 255 (such as 'transparent') throws a ValueError. An image
+    // without alpha is returned unchanged.
+    public function flatten(array|string $background = 'white'): Image {}
+
+    // Adds an opaque alpha band, unless there is one already.
+    public function addAlpha(): Image {}
+
     // $space: 'srgb', 'b-w', 'cmyk', 'lab', 'scrgb', 'rgb16' or 'grey16'. CMYK is made through
     // libvips' built-in CMYK profile, which the result carries. A grey result keeps the ICC profile
     // only if it is a grey one, an RGB result only if it is an RGB one.

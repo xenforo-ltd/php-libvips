@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 8688cad802f9b5de014ed0303e0ffa2b64694145 */
+ * Stub hash: 9f815e1aca5f98b8915e5a540cf2aae97ba2a10e */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Image___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -45,6 +45,17 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_Vips_Image_hasIccProfile arginfo_class_Vips_Image_hasAlpha
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_colourspace, 0, 0, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_multiplyAlpha, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, factor, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_flatten, 0, 0, Vips\\Image, 0)
+	ZEND_ARG_TYPE_MASK(0, background, MAY_BE_ARRAY|MAY_BE_STRING, "\'white\'")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_addAlpha, 0, 0, Vips\\Image, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_toColourspace, 0, 1, Vips\\Image, 0)
@@ -103,6 +114,9 @@ ZEND_METHOD(Vips_Image, frameDelays);
 ZEND_METHOD(Vips_Image, loopCount);
 ZEND_METHOD(Vips_Image, hasIccProfile);
 ZEND_METHOD(Vips_Image, colourspace);
+ZEND_METHOD(Vips_Image, multiplyAlpha);
+ZEND_METHOD(Vips_Image, flatten);
+ZEND_METHOD(Vips_Image, addAlpha);
 ZEND_METHOD(Vips_Image, toColourspace);
 ZEND_METHOD(Vips_Image, sharpen);
 ZEND_METHOD(Vips_Image, stripMetadata);
@@ -131,6 +145,9 @@ static const zend_function_entry class_Vips_Image_methods[] = {
 	ZEND_ME(Vips_Image, loopCount, arginfo_class_Vips_Image_loopCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, hasIccProfile, arginfo_class_Vips_Image_hasIccProfile, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, colourspace, arginfo_class_Vips_Image_colourspace, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, multiplyAlpha, arginfo_class_Vips_Image_multiplyAlpha, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, flatten, arginfo_class_Vips_Image_flatten, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, addAlpha, arginfo_class_Vips_Image_addAlpha, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, toColourspace, arginfo_class_Vips_Image_toColourspace, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, sharpen, arginfo_class_Vips_Image_sharpen, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, stripMetadata, arginfo_class_Vips_Image_stripMetadata, ZEND_ACC_PUBLIC)
