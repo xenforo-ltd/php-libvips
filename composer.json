@@ -1,0 +1,21 @@
+{
+    "name": "xenforo/libvips",
+    "description": "A native PHP extension for libvips: bounded, safe image processing with a small immutable API.",
+    "type": "php-ext",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1"
+    },
+    "php-ext": {
+        "extension-name": "libvips",
+        "support-zts": true,
+        "support-nts": true,
+        "configure-options": [
+            {
+                "name": "with-libvips",
+                "description": "Build with libvips (found with pkg-config)",
+                "needs-value": false
+            }
+        ]
+    }
+}

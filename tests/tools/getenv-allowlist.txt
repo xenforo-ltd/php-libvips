@@ -1,0 +1,42 @@
+# Bare names are guarded by src/env.c. An unguarded name needs an inline explanation.
+# Keep startup-only reads out of this list, including the rayon pool's configuration.
+# A pre-install: comment permits a name only before the snapshot swap.
+GETENV_TRACE_FD # pre-install: The test build resolves the trace descriptor before the swap.
+GNUTLS_NO_EXPLICIT_INIT # Deprecated alias checked by GnuTLS during process-exit cleanup.
+GNUTLS_NO_IMPLICIT_INIT # GnuTLS checks whether to run its global deinitialiser at process exit.
+G_MESSAGES_DEBUG # GLib before 2.80 checks whether to print debug and info messages.
+IM_PROGRESS
+JPEGMEM
+JSIMD_FASTLD3
+JSIMD_FASTST3
+JSIMD_FORCEAVX2
+JSIMD_FORCENEON
+JSIMD_FORCENONE
+JSIMD_FORCESSE2
+JSIMD_NOHUFFENC
+LANG
+LANGUAGE
+LC_ALL
+LC_MESSAGES
+LIBHEIF_SECURITY_LIMITS
+OPENSSL_CONF # pre-install: OpenSSL reads its configuration during PHP startup.
+OPENSSL_CONF_INCLUDE # pre-install: OpenSSL looks up its configuration include directory.
+OPENSSL_FIPS_MODE_SWITCH_PATH # pre-install: Ubuntu's OpenSSL checks its FIPS mode switch path.
+OPENSSL_FORCE_FIPS_MODE # pre-install: Ubuntu's OpenSSL checks whether startup is in FIPS mode.
+PATH # pre-install: PHP startup looks up the executable path.
+PHP_INI_SCAN_DIR # pre-install: PHP startup checks its configuration search path.
+PHP_VIPS_TEST_TRACE_POST_RESTORE # pre-install: The test build reads the probe switch before the swap.
+SSLEAY_CONF # pre-install: OpenSSL checks the legacy configuration variable during PHP startup.
+SYSPROF_CONTROL_FD
+TMPDIR
+TZ # GLib reads the time zone when formatting dates in temporary image history.
+USE_ZEND_ALLOC # pre-install: Zend configures its allocator during PHP startup.
+USE_ZEND_ALLOC_HUGE_PAGES # pre-install: Zend checks whether to use huge pages during startup.
+USE_ZEND_DTRACE # pre-install: Zend checks whether to enable DTrace during startup.
+VIPS_PROGRESS
+XML_DEBUG_CATALOG # pre-install: libxml2 initialises catalog debugging during PHP startup.
+XML_MEM_BREAKPOINT # pre-install: libxml2 initialises memory debugging during PHP startup.
+XML_MEM_TRACE # pre-install: libxml2 initialises memory tracing during PHP startup.
+ZEND_DONT_UNLOAD_MODULES # Zend checks whether to unload extension handles during CLI shutdown.
+ZEND_MM_DEBUG # pre-install: Zend initialises allocator debugging during PHP startup.
+ZEND_MM_MAX_ALLOCS # pre-install: Zend initialises its allocation limit during PHP startup.
