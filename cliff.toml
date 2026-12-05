@@ -1,0 +1,50 @@
+# git-cliff configuration: https://git-cliff.org/docs/configuration
+# CHANGELOG.md: git cliff --tag vX.Y.Z -o CHANGELOG.md
+# Release notes: git cliff --latest --strip header
+# A commit lands under Security with the scope (fix(security): ...) or a "Security:" trailer.
+
+[changelog]
+header = """
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/). Before 1.0, minor versions may break compatibility.
+"""
+body = """
+{% if version %}\
+## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
+{% else %}\
+## [Unreleased]
+{% endif %}\
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim | upper_first }}
+{% for commit in commits %}
+- {% if commit.breaking %}**Breaking:** {% endif %}\
+{% if commit.scope and commit.scope != "security" %}{{ commit.scope }}: {% endif %}\
+{{ commit.message | upper_first }}\
+{% endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = false
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+protect_breaking_commits = true
+filter_commits = false
+tag_pattern = "v[0-9].*"
+sort_commits = "oldest"
+commit_parsers = [
+  { message = "^[a-z]+\\(security\\)", group = "<!-- 3 -->Security" },
+  { body = "(?m)^Security:", group = "<!-- 3 -->Security" },
+  { message = "^feat", group = "<!-- 0 -->Features" },
+  { message = "^fix", group = "<!-- 1 -->Fixes" },
+  { message = "^perf", group = "<!-- 2 -->Performance" },
+  { message = "^docs", group = "<!-- 4 -->Documentation" },
+  { message = "^(refactor|build)", group = "<!-- 5 -->Other" },
+  { message = "^(chore|ci|test|style)", skip = true },
+  { message = ".*", skip = true },
+]
