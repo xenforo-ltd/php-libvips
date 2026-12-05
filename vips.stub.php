@@ -57,6 +57,19 @@ final class Image
 
     public function colourspace(): string {}
 
+    // $space: 'srgb', 'b-w', 'cmyk', 'lab', 'scrgb', 'rgb16' or 'grey16'. CMYK is made through
+    // libvips' built-in CMYK profile, which the result carries. A grey result keeps the ICC profile
+    // only if it is a grey one, an RGB result only if it is an RGB one.
+    public function toColourspace(string $space): Image {}
+
+    // Unsharp masking of the lightness, as libvips' sharpen. $sigma: 0.000001 to 10; $x1, $m1 and
+    // $m2: 0 to 1000000.
+    public function sharpen(float $sigma = 0.5, float $x1 = 2.0, float $m1 = 0.0, float $m2 = 3.0): Image {}
+
+    // Drops all metadata (EXIF, XMP, IPTC, orientation, comments, ...) but the frame layout, delays
+    // and loop count, and the ICC profile when $keepIcc. The pixels are not changed.
+    public function stripMetadata(bool $keepIcc = true): Image {}
+
     /** @return array{red:int,green:int,blue:int,alpha:int} */
     public function pixelAt(int $x, int $y): array {}
 
