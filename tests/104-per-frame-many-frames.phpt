@@ -1,5 +1,5 @@
 --TEST--
-Chains of per-frame operations on a 900-frame animation build in linear time, and the time limit stops one between frames
+Chains of per-frame operations on a many-frame animation build in linear time, and the time limit stops one between frames
 --EXTENSIONS--
 libvips
 --INI--
@@ -15,15 +15,18 @@ require __DIR__ . '/gif-make.inc';
 require __DIR__ . '/gif-frames.inc';
 
 // Timing bounds are checked by growth, not by absolute times (machines and sanitizer builds
-// differ): building a chain for 900 frames must take less than 5 times as long as for 300 (linear
+// differ): building a chain for three times the frames must take less than 5 times as long (linear
 // is about 3, the old quadratic build about 9 or more). VIPS_TEST_TIME_FACTOR scales the absolute
 // backstop for slow (ASan, valgrind) builds. The INI section lifts the default time limit, which
-// valgrind on amd64 exceeds while building the first 300-frame chain; the rounds below set their own.
+// valgrind on amd64 exceeds while building the first chain; the rounds below set their own.
 $factor = (float)(getenv('VIPS_TEST_TIME_FACTOR') ?: 1);
 // libvips 8.14 to 8.16 themselves take quadratic time to create many images from one (900 extract_area
 // calls on a strip: 0.27 s against 0.01 s on 8.12 and 8.18, measured in C), so growth says nothing
 // about this extension there; the absolute backstop still applies.
 $quadratic_libvips = version_compare(Vips::version(), '8.14.0', '>=') && version_compare(Vips::version(), '8.17.0', '<');
+// 300 and 900 frames, or 100 and 300 on the slowest builds (valgrind's factor is 20): under valgrind
+// the full counts take over 13 minutes, and the smaller ones run the same code.
+$frames = $factor >= 10 ? 100 : 300;
 
 // Frames of 2x2 that alternate between two patterns (red/blue checks, then blue/red), so a frame
 // out of place shows. One per-frame operation built on another one's join used to cost O(frames^2)
@@ -52,9 +55,9 @@ $chains = [
     'composite, composite, rotate(90)' => fn (Image $i) => $i->composite($dot, 0, 0)->composite($dot, 1, 0)
         ->rotate(90),
 ];
-$small = animation(300);
-$large = animation(900);
-echo $small->frames(), ' and ', $large->frames(), " frames\n";
+$small = animation($frames);
+$large = animation(3 * $frames);
+var_dump($small->frames() === $frames, $large->frames() === 3 * $frames);
 foreach ($chains as $name => $chain) {
     // Results are freed outside the timed parts: freeing a 900-frame pipeline takes a while too.
     $t = hrtime(true);
@@ -73,7 +76,8 @@ foreach ($chains as $name => $chain) {
     $gif = vips_test_gif_frames($out->writeToString(Format::Gif));
     $x = 0;
     $y = $out->height() - 1;
-    printf("%s: %d frames of %dx%d, frame 0 %s, frame 1 %s, %s, %s\n", $name, $out->frames(), $out->width(),
+    printf("%s: %s frames of %dx%d, frame 0 %s, frame 1 %s, %s, %s\n", $name,
+        $out->frames() === $large->frames() ? 'all' : $out->frames(), $out->width(),
         $out->height(), colour(Image::fromString($gif[0])->pixelAt($x, $y)),
         colour(Image::fromString($gif[1])->pixelAt($x, $y)),
         $linear ? 'linear' : sprintf('grew %.1fx (%.2f s / %.2f s)', $t900 / $t300, $t900, $t300),
@@ -121,13 +125,14 @@ gc_collect_cycles();
 $after = Vips::memoryStats();
 var_dump($after['allocations'] === $base['allocations'], $after['memory'] <= $base['memory'] + 65536);
 // The images are still usable afterwards.
-echo $large->flip(Direction::Vertical)->composite($dot, 0, 0)->frames(), "\n";
+var_dump($large->flip(Direction::Vertical)->composite($dot, 0, 0)->frames() === 3 * $frames);
 --EXPECT--
-300 and 900 frames
-sharpen, sharpen: 900 frames of 2x2, frame 0 blue, frame 1 red, linear, within the backstop
-composite, sharpen: 900 frames of 2x2, frame 0 blue, frame 1 red, linear, within the backstop
-crop, rotate(90), flip(Vertical): 900 frames of 1x2, frame 0 red, frame 1 blue, linear, within the backstop
-composite, composite, rotate(90): 900 frames of 2x2, frame 0 red, frame 1 blue, linear, within the backstop
+bool(true)
+bool(true)
+sharpen, sharpen: all frames of 2x2, frame 0 blue, frame 1 red, linear, within the backstop
+composite, sharpen: all frames of 2x2, frame 0 blue, frame 1 red, linear, within the backstop
+crop, rotate(90), flip(Vertical): all frames of 1x2, frame 0 red, frame 1 blue, linear, within the backstop
+composite, composite, rotate(90): all frames of 2x2, frame 0 red, frame 1 blue, linear, within the backstop
 sharpen: Vips\TimeoutException: Image processing exceeded libvips.max_eval_time, early
 composite on a join: Vips\TimeoutException: Image processing exceeded libvips.max_eval_time, early
 sharpen: Vips\TimeoutException: Image processing exceeded libvips.max_eval_time, early
@@ -136,4 +141,4 @@ sharpen: Vips\TimeoutException: Image processing exceeded libvips.max_eval_time,
 composite on a join: Vips\TimeoutException: Image processing exceeded libvips.max_eval_time, early
 bool(true)
 bool(true)
-900
+bool(true)
