@@ -44,8 +44,9 @@ if test "$PHP_LIBVIPS" != "no"; then
   AS_IF([test "$php_vips_cv_visibility_hidden" = yes], [VIPS_VISIBILITY_CFLAGS="-fvisibility=hidden"])
 
   PHP_NEW_EXTENSION(libvips, m4_normalize([
-    src/vips.c src/ini.c src/runtime.c src/env.c src/errors.c src/limits.c src/formats.c
-    src/format_policy.c
+    src/vips.c src/ini.c src/runtime.c src/env.c src/errors.c src/limits.c src/heif_check.c
+    src/formats.c src/format_policy.c src/options.c src/image.c src/image_load.c
+    src/image_pipeline.c src/image_metadata.c src/io.c src/deadline.c src/animation.c
   ]), $ext_shared,, [$VIPS_PHP_SYSTEM_INCLUDES $VIPS_VISIBILITY_CFLAGS -std=gnu17 -Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wformat=2 -Wno-unused-parameter -DZEND_ENABLE_STATIC_TSRMLS_CACHE=1])
   PHP_ADD_BUILD_DIR([$ext_builddir/src])
   PHP_ADD_MAKEFILE_FRAGMENT

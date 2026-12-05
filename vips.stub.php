@@ -18,6 +18,43 @@ enum Format: string
 
 
 
+/**
+ * @strict-properties
+ * @not-serializable
+ */
+final class Image
+{
+    private function __construct() {}
+
+    /** @param array{maxWidth?:int,maxHeight?:int,maxPixels?:int,maxFrames?:int,maxTotalPixels?:int,failOn?:'none'|'truncated'|'error'|'warning',allFrames?:bool} $options */
+    public static function fromFile(string $path, array $options = []): Image {}
+
+    public static function fromString(string $data, array $options = []): Image {}
+
+    public function width(): int {}
+
+    public function height(): int {}
+
+    public function frames(): int {}
+
+    public function format(): ?Format {}
+
+    public function hasAlpha(): bool {}
+
+    public function bands(): int {}
+
+    public function orientation(): int {}
+
+    /** @return list<int> */
+    public function frameDelays(): array {}
+
+    public function loopCount(): int {}
+
+    public function hasIccProfile(): bool {}
+
+    public function colourspace(): string {}
+}
+
 final class Vips
 {
     private function __construct() {}

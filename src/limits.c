@@ -9,6 +9,7 @@
 
 #include "php_libvips.h"
 #include "compat.h"
+#include "heif_check.h"
 
 uint32_t php_vips_parse_format_list(const char *ini_name, const char *list)
 {
@@ -244,6 +245,97 @@ zend_result php_vips_precheck_canvas(const char *bytes, size_t len, const php_vi
 	}
 	/* Both sides are at most 2^24, so they fit a zend_long; the check multiplies with overflow care. */
 	return php_vips_limits_check(limits, (zend_long)w, (zend_long)h, 1);
+}
+
+/* A four-character code as text: itself when printable ASCII, else its value in hex. */
+static void php_vips_fourcc_text(uint32_t code, char *buf, size_t size)
+{
+	unsigned char c[4] = {(unsigned char)(code >> 24), (unsigned char)(code >> 16),
+						  (unsigned char)(code >> 8), (unsigned char)code};
+	size_t i;
+
+	for (i = 0; i < 4; i++) {
+		if (c[i] < 0x20 || c[i] > 0x7e) {
+			snprintf(buf, size, "0x%08" PRIx32, code);
+			return;
+		}
+	}
+	snprintf(buf, size, "%c%c%c%c", c[0], c[1], c[2], c[3]);
+}
+
+zend_result php_vips_precheck_heif(const char *bytes, size_t len)
+{
+	const unsigned char *p = (const unsigned char *)bytes;
+	php_vips_heif_result r;
+	char fourcc[16];
+
+	/* heifload is reached only for AVIF: where AVIF cannot be loaded, HEIF input is refused anyway. */
+	if (!php_vips_heif_sniff(p, len) || !php_vips_precheck_applies(PHP_VIPS_AVIF)) {
+		return SUCCESS;
+	}
+	php_vips_heif_check(p, len, &r);
+	switch (r.verdict) {
+	case PHP_VIPS_HEIF_ACCEPT:
+		return SUCCESS;
+	case PHP_VIPS_HEIF_ITEM_TYPE:
+		php_vips_fourcc_text(r.fourcc, fourcc, sizeof(fourcc));
+		zend_throw_exception_ex(php_vips_unsupported_format_exception_ce, 0,
+								"AVIF input contains a %s item; only AV1 items are accepted", fourcc);
+		break;
+	case PHP_VIPS_HEIF_TRACK_TYPE:
+		php_vips_fourcc_text(r.fourcc, fourcc, sizeof(fourcc));
+		zend_throw_exception_ex(php_vips_unsupported_format_exception_ce, 0,
+								"AVIF input contains a %s track; only AV1 tracks are accepted", fourcc);
+		break;
+	case PHP_VIPS_HEIF_TRACK_ITEM:
+		php_vips_fourcc_text(r.fourcc, fourcc, sizeof(fourcc));
+		zend_throw_exception_ex(php_vips_unsupported_format_exception_ce, 0,
+								"AVIF input contains a %s item in a track's meta box; only Exif and XMP "
+								"track metadata are accepted",
+								fourcc);
+		break;
+	case PHP_VIPS_HEIF_MIME_IMAGE:
+		zend_throw_exception(php_vips_unsupported_format_exception_ce,
+							 "AVIF input contains a mime item of an image type; only AV1 items are accepted",
+							 0);
+		break;
+	case PHP_VIPS_HEIF_MIME_ENCODED:
+		zend_throw_exception(
+			php_vips_unsupported_format_exception_ce,
+			"AVIF input contains a compressed mime item; only uncompressed metadata items are accepted", 0);
+		break;
+	case PHP_VIPS_HEIF_ITEM_VERSION:
+		zend_throw_exception_ex(php_vips_unsupported_format_exception_ce, 0,
+								"AVIF input contains an item info entry of version %" PRIu32
+								"; only versions 2 and 3 are accepted",
+								r.number);
+		break;
+	case PHP_VIPS_HEIF_MINI:
+		zend_throw_exception(php_vips_unsupported_format_exception_ce,
+							 "AVIF input uses the compact HEIF structure (a mini box), which is not accepted",
+							 0);
+		break;
+	case PHP_VIPS_HEIF_NO_IMAGE:
+		zend_throw_exception(php_vips_unsupported_format_exception_ce, "AVIF input contains no AV1 image", 0);
+		break;
+	case PHP_VIPS_HEIF_LIMIT:
+		zend_throw_exception_ex(
+			php_vips_unsupported_format_exception_ce, 0,
+			"AVIF input has more than %d items, %d boxes or %d item extents, the HEIF item check's limits",
+			PHP_VIPS_HEIF_MAX_ITEMS, PHP_VIPS_HEIF_MAX_BOXES, PHP_VIPS_HEIF_MAX_EXTENTS);
+		break;
+	case PHP_VIPS_HEIF_ITEM_DATA:
+		zend_throw_exception(php_vips_unsupported_format_exception_ce,
+							 "AVIF input's items reference more data than the file holds", 0);
+		break;
+	case PHP_VIPS_HEIF_MALFORMED:
+	default:
+		zend_throw_exception_ex(php_vips_unsupported_format_exception_ce, 0,
+								"AVIF input has a malformed HEIF structure: %s",
+								r.detail != NULL ? r.detail : "unreadable");
+		break;
+	}
+	return FAILURE;
 }
 
 zend_result php_vips_fail_on_parse(const char *s, php_vips_fail_on *out)

@@ -1,24 +1,93 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 339c5162510341dcc9ad5a49029e292fd487b2f0 */
+ * Stub hash: b5a9fb698064ba8eccf03e62b22c9fdfcac698c5 */
 
-ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Vips___construct, 0, 0, 0)
+ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Image___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Vips_version, 0, 0, IS_STRING, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_fromFile, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Vips_loadableFormats, 0, 0, IS_ARRAY, 0)
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_fromString, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
 ZEND_END_ARG_INFO()
 
-#define arginfo_class_Vips_Vips_savableFormats arginfo_class_Vips_Vips_loadableFormats
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_width, 0, 0, IS_LONG, 0)
+ZEND_END_ARG_INFO()
 
-#define arginfo_class_Vips_Vips_memoryStats arginfo_class_Vips_Vips_loadableFormats
+#define arginfo_class_Vips_Image_height arginfo_class_Vips_Image_width
 
+#define arginfo_class_Vips_Image_frames arginfo_class_Vips_Image_width
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_format, 0, 0, Vips\\Format, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_hasAlpha, 0, 0, _IS_BOOL, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_Vips_Image_bands arginfo_class_Vips_Image_width
+
+#define arginfo_class_Vips_Image_orientation arginfo_class_Vips_Image_width
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_frameDelays, 0, 0, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_Vips_Image_loopCount arginfo_class_Vips_Image_width
+
+#define arginfo_class_Vips_Image_hasIccProfile arginfo_class_Vips_Image_hasAlpha
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_colourspace, 0, 0, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+#define arginfo_class_Vips_Vips___construct arginfo_class_Vips_Image___construct
+
+#define arginfo_class_Vips_Vips_version arginfo_class_Vips_Image_colourspace
+
+#define arginfo_class_Vips_Vips_loadableFormats arginfo_class_Vips_Image_frameDelays
+
+#define arginfo_class_Vips_Vips_savableFormats arginfo_class_Vips_Image_frameDelays
+
+#define arginfo_class_Vips_Vips_memoryStats arginfo_class_Vips_Image_frameDelays
+
+ZEND_METHOD(Vips_Image, __construct);
+ZEND_METHOD(Vips_Image, fromFile);
+ZEND_METHOD(Vips_Image, fromString);
+ZEND_METHOD(Vips_Image, width);
+ZEND_METHOD(Vips_Image, height);
+ZEND_METHOD(Vips_Image, frames);
+ZEND_METHOD(Vips_Image, format);
+ZEND_METHOD(Vips_Image, hasAlpha);
+ZEND_METHOD(Vips_Image, bands);
+ZEND_METHOD(Vips_Image, orientation);
+ZEND_METHOD(Vips_Image, frameDelays);
+ZEND_METHOD(Vips_Image, loopCount);
+ZEND_METHOD(Vips_Image, hasIccProfile);
+ZEND_METHOD(Vips_Image, colourspace);
 ZEND_METHOD(Vips_Vips, __construct);
 ZEND_METHOD(Vips_Vips, version);
 ZEND_METHOD(Vips_Vips, loadableFormats);
 ZEND_METHOD(Vips_Vips, savableFormats);
 ZEND_METHOD(Vips_Vips, memoryStats);
+
+static const zend_function_entry class_Vips_Image_methods[] = {
+	ZEND_ME(Vips_Image, __construct, arginfo_class_Vips_Image___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(Vips_Image, fromFile, arginfo_class_Vips_Image_fromFile, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_ME(Vips_Image, fromString, arginfo_class_Vips_Image_fromString, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_ME(Vips_Image, width, arginfo_class_Vips_Image_width, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, height, arginfo_class_Vips_Image_height, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, frames, arginfo_class_Vips_Image_frames, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, format, arginfo_class_Vips_Image_format, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, hasAlpha, arginfo_class_Vips_Image_hasAlpha, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, bands, arginfo_class_Vips_Image_bands, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, orientation, arginfo_class_Vips_Image_orientation, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, frameDelays, arginfo_class_Vips_Image_frameDelays, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, loopCount, arginfo_class_Vips_Image_loopCount, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, hasIccProfile, arginfo_class_Vips_Image_hasIccProfile, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, colourspace, arginfo_class_Vips_Image_colourspace, ZEND_ACC_PUBLIC)
+	ZEND_FE_END
+};
 
 static const zend_function_entry class_Vips_Vips_methods[] = {
 	ZEND_ME(Vips_Vips, __construct, arginfo_class_Vips_Vips___construct, ZEND_ACC_PRIVATE)
@@ -62,6 +131,16 @@ static zend_class_entry *register_class_Vips_Format(void)
 	zend_string *enum_case_Jxl_value_str = zend_string_init("jxl", strlen("jxl"), 1);
 	ZVAL_STR(&enum_case_Jxl_value, enum_case_Jxl_value_str);
 	zend_enum_add_case_cstr(class_entry, "Jxl", &enum_case_Jxl_value);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_Vips_Image(void)
+{
+	zend_class_entry ce, *class_entry;
+
+	INIT_NS_CLASS_ENTRY(ce, "Vips", "Image", class_Vips_Image_methods);
+	class_entry = zend_register_internal_class_with_flags(&ce, NULL, ZEND_ACC_FINAL|ZEND_ACC_NO_DYNAMIC_PROPERTIES|ZEND_ACC_NOT_SERIALIZABLE);
 
 	return class_entry;
 }
