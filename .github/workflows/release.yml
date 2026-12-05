@@ -1,0 +1,99 @@
+name: Release
+
+# A pushed v* tag is released once its version matches php_libvips.h, CHANGELOG.md has its section, and
+# CI and Valgrind pass. Running it by hand with a version checks the same things without releasing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to check, such as 0.2.0 (dry run; nothing is released)
+        required: true
+
+# The called workflows' jobs can't be given more than this; Valgrind's nightly check reads runs.
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    name: version and changelog
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+          header="$(sed -n 's/^#define PHP_VIPS_VERSION "\(.*\)"$/\1/p' php_libvips.h)"
+          if [ "$version" != "$header" ]; then
+            echo "::error file=php_libvips.h::PHP_VIPS_VERSION is \"$header\", but the release is $version. Set it to \"$version\" first."
+            exit 1
+          fi
+          if ! grep -qF "## [$version]" CHANGELOG.md 2>/dev/null; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md has no \"## [$version]\" section. Run: git cliff --tag v$version -o CHANGELOG.md"
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+          echo "Releasing $version"
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  valgrind:
+    needs: check
+    uses: ./.github/workflows/valgrind.yml
+
+  release:
+    name: GitHub release
+    needs: [check, ci, valgrind]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Release notes
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        with:
+          args: --latest --strip header
+        env:
+          OUTPUT: ${{ runner.temp }}/release-notes.md
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          NOTES: ${{ runner.temp }}/release-notes.md
+        run: |
+          flags=()
+          case "$VERSION" in
+          0.* | *-*) flags+=(--prerelease) ;;
+          esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$VERSION" --notes-file "$NOTES" "${flags[@]}"
