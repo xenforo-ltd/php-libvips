@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 143b46fd41058c77a98f83c01b9d3a25bd2901de */
+ * Stub hash: 8c7ffe76d0fb62a87c3cf909a2f1693412847e07 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Image___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -41,6 +41,12 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_colourspace, 0, 0, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_writeToFile, 0, 1, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, path, IS_STRING, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, format, Vips\\Format, 1, "null")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_writeToString, 0, 1, IS_STRING, 0)
 	ZEND_ARG_OBJ_INFO(0, format, Vips\\Format, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, options, IS_ARRAY, 0, "[]")
@@ -70,6 +76,7 @@ ZEND_METHOD(Vips_Image, frameDelays);
 ZEND_METHOD(Vips_Image, loopCount);
 ZEND_METHOD(Vips_Image, hasIccProfile);
 ZEND_METHOD(Vips_Image, colourspace);
+ZEND_METHOD(Vips_Image, writeToFile);
 ZEND_METHOD(Vips_Image, writeToString);
 ZEND_METHOD(Vips_Vips, __construct);
 ZEND_METHOD(Vips_Vips, version);
@@ -92,6 +99,7 @@ static const zend_function_entry class_Vips_Image_methods[] = {
 	ZEND_ME(Vips_Image, loopCount, arginfo_class_Vips_Image_loopCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, hasIccProfile, arginfo_class_Vips_Image_hasIccProfile, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, colourspace, arginfo_class_Vips_Image_colourspace, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, writeToFile, arginfo_class_Vips_Image_writeToFile, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, writeToString, arginfo_class_Vips_Image_writeToString, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };

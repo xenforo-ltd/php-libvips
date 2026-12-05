@@ -80,6 +80,50 @@ zend_string *php_vips_save_to_string(VipsImage *in, php_vips_format f, const php
 	return out;
 }
 
+ZEND_METHOD(Vips_Image, writeToFile)
+{
+	zend_string *path;
+	zend_object *format_obj = NULL;
+	HashTable *options = NULL;
+	php_vips_image *intern;
+	php_vips_format format;
+	php_vips_save_options save_options;
+
+	ZEND_PARSE_PARAMETERS_START(1, 3)
+	Z_PARAM_PATH_STR(path)
+	Z_PARAM_OPTIONAL
+	Z_PARAM_OBJ_OF_CLASS_OR_NULL(format_obj, php_vips_format_ce)
+	Z_PARAM_ARRAY_HT(options)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!php_vips_ensure_init()) {
+		RETURN_THROWS();
+	}
+	intern = php_vips_image_this(ZEND_THIS);
+	if (intern == NULL) {
+		RETURN_THROWS();
+	}
+	if (format_obj != NULL) {
+		if (!php_vips_format_from_enum(format_obj, &format)) {
+			zend_argument_value_error(2, "must be a valid Vips\\Format case");
+			RETURN_THROWS();
+		}
+	} else if (intern->has_format) {
+		/* The format the image was loaded from; the path's extension plays no part. */
+		format = intern->format;
+	} else {
+		zend_argument_value_error(2, "cannot be null for an image that was not loaded from a file or string");
+		RETURN_THROWS();
+	}
+	if (php_vips_save_options_parse(format, options, &save_options) != SUCCESS) {
+		RETURN_THROWS();
+	}
+	if (php_vips_write_path(intern->image, ZSTR_VAL(path), ZSTR_LEN(path), format, &save_options) !=
+		SUCCESS) {
+		RETURN_THROWS();
+	}
+}
+
 ZEND_METHOD(Vips_Image, writeToString)
 {
 	zend_object *format_obj;

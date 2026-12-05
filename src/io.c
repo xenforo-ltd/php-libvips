@@ -201,3 +201,81 @@ zend_string *php_vips_read_path(const char *path, size_t path_len)
 
 	return data;
 }
+
+/*
+ * Other stream wrappers: encode into memory first (so an encode failure never touches the target),
+ * then open the path through PHP's stream layer and write the bytes, all on the PHP thread. These
+ * writes are not atomic: a write that fails part way may leave a partial file behind.
+ */
+static zend_result php_vips_write_stream(VipsImage *img, const char *path, size_t path_len, php_vips_format f,
+										 const php_vips_save_options *o)
+{
+	zend_string *data;
+	php_stream *stream;
+	ssize_t written;
+
+	data = php_vips_save_to_string(img, f, o);
+	if (data == NULL) {
+		return FAILURE;
+	}
+
+	/* No REPORT_ERRORS, as for reading: the exception is the report. */
+	stream = php_stream_open_wrapper_ex(path, "wb", 0, NULL, php_stream_context_from_zval(NULL, 0));
+	if (stream == NULL) {
+		zend_string_release(data);
+		/* A user wrapper may have thrown already. */
+		if (!EG(exception)) {
+			php_vips_throw_path_error("open", path, path_len, NULL);
+		}
+		return FAILURE;
+	}
+	/* Read-only wrappers (data:) open in any mode; php_stream_write() would only raise a notice. */
+	if (EG(exception) || stream->ops->write == NULL) {
+		php_stream_close(stream);
+		zend_string_release(data);
+		if (!EG(exception)) {
+			php_vips_throw_path_error("write", path, path_len, NULL);
+		}
+		return FAILURE;
+	}
+	written = php_stream_write(stream, ZSTR_VAL(data), ZSTR_LEN(data));
+	/* Errors on close (a failed final flush, gzclose()) are not reported, as file_put_contents()
+	 * does not report them either: php_stream_close() has no way to say. */
+	php_stream_close(stream);
+	if (written < 0 || (size_t)written != ZSTR_LEN(data)) {
+		zend_string_release(data);
+		if (!EG(exception)) {
+			php_vips_throw_path_error("write", path, path_len, NULL);
+		}
+		return FAILURE;
+	}
+	zend_string_release(data);
+	return EG(exception) ? FAILURE : SUCCESS;
+}
+
+zend_result php_vips_write_path(VipsImage *img, const char *path, size_t path_len, php_vips_format f,
+								const php_vips_save_options *o)
+{
+	const char *fs_path = path;
+	php_stream_wrapper *wrapper;
+
+	/* The wrapper fopen() would use. With "file://", fs_path is the path after it. No
+	 * REPORT_ERRORS: NULL (a disabled wrapper, file:// to another host) becomes the exception. */
+	wrapper = php_stream_locate_url_wrapper(path, &fs_path, 0);
+	if (EG(exception)) {
+		return FAILURE;
+	}
+	if (wrapper == NULL) {
+		php_vips_throw_path_error("open", path, path_len, NULL);
+		return FAILURE;
+	}
+	/* Unknown schemes can warn even without REPORT_ERRORS. Before using libvips again,
+	 * check the state that an error handler could have changed. */
+	if (!php_vips_before_libvips_runs()) {
+		return FAILURE;
+	}
+	if (wrapper == &php_plain_files_wrapper) {
+		return php_vips_write_plain(img, path, path_len, fs_path, f, o);
+	}
+	return php_vips_write_stream(img, path, path_len, f, o);
+}

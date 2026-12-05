@@ -55,6 +55,9 @@ final class Image
     public function colourspace(): string {}
 
     /** @param array{quality?:int,progressive?:bool,optimizeCoding?:bool,compression?:int,palette?:bool,effort?:int,dither?:float,bitdepth?:int,lossless?:bool,distance?:float,keepIcc?:bool,stripMetadata?:bool} $options */
+    public function writeToFile(string $path, ?Format $format = null, array $options = []): void {}
+
+    /** @param array{quality?:int,progressive?:bool,optimizeCoding?:bool,compression?:int,palette?:bool,effort?:int,dither?:float,bitdepth?:int,lossless?:bool,distance?:float,keepIcc?:bool,stripMetadata?:bool} $options */
     public function writeToString(Format $format, array $options = []): string {}
 }
 
