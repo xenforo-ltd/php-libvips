@@ -292,14 +292,16 @@ jobs:
         run: scripts/getenv-trace.sh "${{ matrix.image }}"
 
   sanitizers:
-    name: ${{ matrix.image }}
+    name: ${{ matrix.image }} (${{ matrix.shard }}/4)
     runs-on: ubuntu-26.04
-    timeout-minutes: 90
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        # The image's own time factor applies (asan 3). Valgrind has its own workflow.
+        # The image's own time factor applies (asan 3). Valgrind has its own workflow. Each job runs a
+        # quarter of the tests.
         image: [asan]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -312,13 +314,14 @@ jobs:
       - name: scripts/docker-test.sh ${{ matrix.image }}
         env:
           DOCKER_TEST_OUT: ${{ runner.temp }}/test-out
+          DOCKER_TEST_SHARD: ${{ matrix.shard }}/4
         run: scripts/docker-test.sh "${{ matrix.image }}"
 
       - name: Upload failed test output
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.image }}
+          name: ${{ matrix.image }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/test-out
           if-no-files-found: ignore
 

@@ -3,7 +3,8 @@
 #
 # The checkout is mounted read-only; the files git tracks (plus new, unignored ones) are copied into
 # the container's work dir, so no build artefact is ever written to the host. The exit status is the
-# test run's. Extra arguments are passed to run-tests as TESTS (default: tests).
+# test run's. Extra arguments are passed to run-tests as TESTS (default: tests). DOCKER_TEST_SHARD=k/n
+# runs only every nth test file, starting from the kth, so CI can split a slow image across n jobs.
 #
 #   valgrind: run-tests -m (USE_ZEND_ALLOC=0), docker/valgrind.supp; any valgrind error or
 #             definitely-lost block makes the test LEAK, which fails the run.
@@ -30,6 +31,19 @@ dockerfile="$root/docker/$name.Dockerfile"
 [ -f "$dockerfile" ] || { echo "no such image: $dockerfile" >&2; exit 2; }
 image="php-libvips-test:$name"
 tests="${*:-tests}"
+if [ -n "${DOCKER_TEST_SHARD:-}" ]; then
+	if [ $# -gt 0 ]; then
+		echo "DOCKER_TEST_SHARD can't be combined with test arguments" >&2
+		exit 2
+	fi
+	if ! [[ "$DOCKER_TEST_SHARD" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || ((BASH_REMATCH[1] > BASH_REMATCH[2])); then
+		echo "DOCKER_TEST_SHARD must be k/n with 1 <= k <= n, not $DOCKER_TEST_SHARD" >&2
+		exit 2
+	fi
+	tests="$(cd "$root" && printf '%s\n' tests/*.phpt | LC_ALL=C sort |
+		awk -v k="${BASH_REMATCH[1]}" -v n="${BASH_REMATCH[2]}" '(NR - 1) % n == k - 1' | tr '\n' ' ')"
+	echo "Shard $DOCKER_TEST_SHARD: $(wc -w <<<"$tests" | tr -d ' ') test files"
+fi
 
 # docker buildx build uses the builder selected with docker buildx use (CI's layer-caching one), which
 # plain docker build ignores; --load puts the image where docker run finds it whatever the builder.

@@ -66,7 +66,8 @@ checkout is mounted read-only, so nothing is written to your tree.
 | `asan` | 8.5 debug, ASan + UBSan | 8.18 |
 | `valgrind` | 8.5 | 8.18 |
 
-Extra arguments are passed to run-tests (`scripts/docker-test.sh ubuntu-26.04 tests/001-loaded.phpt`).
+Extra arguments are passed to run-tests (`scripts/docker-test.sh ubuntu-26.04 tests/001-loaded.phpt`). CI
+splits the slow images into four jobs with `DOCKER_TEST_SHARD=1/4` to `4/4`, each running every fourth test.
 
 `scripts/docker-pie.sh ubuntu-26.04` checks that PIE installs the extension from your checkout.
 
