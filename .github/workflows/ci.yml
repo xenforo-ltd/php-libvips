@@ -1,0 +1,351 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A new push to a branch (or PR) cancels the run it supersedes.
+concurrency:
+  # github.workflow is the caller's when release.yml runs this, so its runs don't cancel these.
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NO_INTERACTION: "1"
+  REPORT_EXIT_STATUS: "1"
+  # The libheif codec plugins are recommended packages, so they are named; Ubuntu 26.04 has them all.
+  APT_VIPS: >-
+    libvips-dev libvips-tools libheif-plugin-aomdec libheif-plugin-aomenc libheif-plugin-dav1d
+    libheif-plugin-libde265
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      # The versions the local checks run with (Homebrew LLVM 23.1.6, Cppcheck 2.22.0). PyPI has no
+      # clang-format 23.1.6; 23.1.5 formats identically.
+      CLANG_FORMAT_VERSION: 23.1.5
+      CLANG_TIDY_VERSION: 23.1.6
+      CPPCHECK_VERSION: 2.22.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.6"
+          tools: none
+          coverage: none
+
+      - name: Install libvips, clang and bear
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086
+          sudo apt-get install -y --no-install-recommends $APT_VIPS clang bear cmake
+
+      - name: Install clang-format and clang-tidy
+        run: |
+          python3 -m venv "$RUNNER_TEMP/llvm"
+          "$RUNNER_TEMP/llvm/bin/pip" install --quiet \
+            "clang-format==$CLANG_FORMAT_VERSION" "clang-tidy==$CLANG_TIDY_VERSION"
+          echo "$RUNNER_TEMP/llvm/bin" >>"$GITHUB_PATH"
+
+      - name: Cache Cppcheck
+        id: cppcheck-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/cppcheck
+          key: cppcheck-${{ env.CPPCHECK_VERSION }}-${{ runner.os }}-${{ runner.arch }}-ubuntu-2604
+
+      - name: Build Cppcheck
+        if: steps.cppcheck-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL "https://github.com/danmar/cppcheck/archive/refs/tags/$CPPCHECK_VERSION.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP"
+          cmake -S "$RUNNER_TEMP/cppcheck-$CPPCHECK_VERSION" -B "$RUNNER_TEMP/cppcheck-build" \
+            -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=ON -DHAVE_RULES=OFF \
+            -DCMAKE_INSTALL_PREFIX="$HOME/cppcheck" -DFILESDIR="$HOME/cppcheck/share/Cppcheck"
+          cmake --build "$RUNNER_TEMP/cppcheck-build" -j"$(nproc)"
+          cmake --install "$RUNNER_TEMP/cppcheck-build"
+
+      - name: Tool versions
+        run: |
+          echo "$HOME/cppcheck/bin" >>"$GITHUB_PATH"
+          export PATH="$HOME/cppcheck/bin:$PATH"
+          clang-format --version
+          clang-tidy --version
+          cppcheck --version
+          bear --version
+          php --version
+
+      - name: Configure
+        run: |
+          phpize
+          ./configure --with-libvips CC=clang
+
+      - name: make format-check
+        run: make format-check
+
+      - name: make compile-db
+        run: make compile-db
+
+      - name: make lint
+        run: make lint
+
+  test:
+    name: ${{ matrix.ts == 'ts' && 'zts' || 'test' }} (PHP ${{ matrix.php }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]
+        ts: [nts]
+        include:
+          - php: "8.5"
+            ts: ts
+    env:
+      # Shared runners: give the absolute time bounds of the timing tests some slack.
+      VIPS_TEST_TIME_FACTOR: "2"
+      # Under PHP 8.1 libvips' VIPS_LEAK report never reaches the output.
+      VIPS_TEST_REQUIRE_LEAK_GATE: ${{ matrix.php != '8.1' && '1' || '0' }}
+      # Ubuntu 26.04's libimagequant 4 uses rayon, and test 111c's getenv() logger works with every PHP
+      # here (with the extension preloaded where PHP binds extensions with RTLD_DEEPBIND): it must run.
+      VIPS_TEST_REQUIRE_RAYON: "1"
+      # setfacl and getfacl are installed below: the ACL tests (046d) must run.
+      VIPS_TEST_REQUIRE_ACL: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install libvips
+        run: |
+          sudo apt-get update
+          # shellcheck disable=SC2086
+          sudo apt-get install -y --no-install-recommends $APT_VIPS acl
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          tools: none
+          coverage: none
+        env:
+          phpts: ${{ matrix.ts }}
+
+      - name: Versions
+        run: |
+          php --version
+          echo "libvips $(pkg-config --modversion vips)"
+
+      - name: Build (-Werror)
+        run: |
+          phpize
+          ./configure --with-libvips
+          make -j"$(nproc)" EXTRA_CFLAGS=-Werror
+
+      - name: Test
+        run: |
+          # run-tests looks for the extensions a test needs (--EXTENSIONS--) in modules/ only.
+          for ext in posix zlib; do
+            so="$(php-config --extension-dir)/$ext.so"
+            if [ -f "$so" ] && ! php -n -m | grep -qix "$ext"; then ln -sf "$so" modules/; fi
+          done
+          TEST_PHP_EXECUTABLE="$(command -v php)"
+          export TEST_PHP_EXECUTABLE
+          if command -v php-cgi >/dev/null; then
+            TEST_PHP_CGI_EXECUTABLE="$(command -v php-cgi)"
+            export TEST_PHP_CGI_EXECUTABLE
+          fi
+          make test TESTS=tests TEST_PHP_ARGS=--show-diff
+
+      # A request that widens libvips.loaders or libvips.savers after libvips started (mod_php per-vhost
+      # values, FPM's PHP_ADMIN_VALUE) must see those formats refused and unlisted, with one E_WARNING.
+      - name: scripts/fpm-policy-check.sh --same-worker
+        if: matrix.ts == 'nts'
+        env:
+          # Ubuntu 26.04's libvips has JXL input: the jxl case must run, not skip.
+          FPM_POLICY_REQUIRE_JXL: "1"
+        run: |
+          PHP_BIN="$(command -v php)"
+          PHP_FPM_BIN="$(command -v php-fpm || command -v "php-fpm${{ matrix.php }}" \
+            || command -v "/usr/sbin/php-fpm${{ matrix.php }}" || true)"
+          [ -n "$PHP_FPM_BIN" ] || { echo "php-fpm not found" >&2; exit 1; }
+          export PHP_BIN PHP_FPM_BIN
+          scripts/fpm-policy-check.sh --same-worker
+
+      - name: Upload failed test output
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-${{ matrix.php }}-${{ matrix.ts }}
+          path: |
+            tests/*.diff
+            tests/*.out
+            tests/*.log
+          if-no-files-found: ignore
+
+  distros:
+    name: distro (${{ matrix.image }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ubuntu-22.04, debian-12, ubuntu-24.04, debian-13, ubuntu-26.04, libvips-latest, libvips-8.18-libheif-1.21]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/docker-image
+        with:
+          image: ${{ matrix.image }}
+
+      - name: scripts/docker-test.sh ${{ matrix.image }}
+        env:
+          DOCKER_TEST_OUT: ${{ runner.temp }}/test-out
+          VIPS_TEST_TIME_FACTOR: "2"
+        run: scripts/docker-test.sh "${{ matrix.image }}"
+
+      - name: Upload failed test output
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distro-${{ matrix.image }}
+          path: ${{ runner.temp }}/test-out
+          if-no-files-found: ignore
+
+  fault-injection:
+    name: fault-injection
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    env:
+      EXTRA_CFLAGS: -DPHP_VIPS_TEST_ENV_INSTALL_FAILURE -DPHP_VIPS_TEST_SAVE_COPY_FAILURE -DPHP_VIPS_TEST_ACL_FAILURE
+      VIPS_TEST_REQUIRE_ENV_INSTALL_FAILURE: "1"
+      VIPS_TEST_REQUIRE_SAVE_COPY_FAILURE: "1"
+      VIPS_TEST_REQUIRE_ACL_FAILURE: "1"
+      DOCKER_TEST_REQUIRE_NO_SKIPS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/docker-image
+        with:
+          image: ubuntu-26.04
+
+      - uses: ./.github/actions/docker-image
+        with:
+          image: debian-12
+
+      - name: Check environment installation, warm-up, save and ACL copy failures (Ubuntu 26.04)
+        env:
+          DOCKER_TEST_OUT: ${{ runner.temp }}/test-out/ubuntu-26.04
+        run: scripts/docker-test.sh ubuntu-26.04 'tests/111d*.phpt' 'tests/118*.phpt' 'tests/119*.phpt' 'tests/046f*.phpt' 'tests/046g*.phpt' 'tests/046j*.phpt'
+
+      # Debian 12 uses orc. Ubuntu 26.04 uses Highway, so the orc fault would never be reached there.
+      - name: Check unavailable orc flag verification (Debian 12)
+        env:
+          DOCKER_TEST_OUT: ${{ runner.temp }}/test-out/debian-12
+        run: scripts/docker-test.sh debian-12 'tests/120c*.phpt'
+
+      - name: Upload failed test output
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fault-injection
+          path: ${{ runner.temp }}/test-out
+          if-no-files-found: ignore
+
+  getenv-trace:
+    name: getenv-trace (${{ matrix.image }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [ubuntu-22.04, ubuntu-26.04, debian-12, debian-13, libvips-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/docker-image
+        with:
+          image: ${{ matrix.image }}
+
+      - name: Trace environment reads outside the startup environment window
+        run: scripts/getenv-trace.sh "${{ matrix.image }}"
+
+  sanitizers:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # The image's own time factor applies (asan 3). Valgrind has its own workflow.
+        image: [asan]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/docker-image
+        with:
+          image: ${{ matrix.image }}
+
+      - name: scripts/docker-test.sh ${{ matrix.image }}
+        env:
+          DOCKER_TEST_OUT: ${{ runner.temp }}/test-out
+        run: scripts/docker-test.sh "${{ matrix.image }}"
+
+      - name: Upload failed test output
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.image }}
+          path: ${{ runner.temp }}/test-out
+          if-no-files-found: ignore
+
+  macos:
+    name: macos (Homebrew PHP 8.5)
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+      EXTRA_CFLAGS: -Werror
+      VIPS_TEST_TIME_FACTOR: "2"
+      VIPS_TEST_REQUIRE_LEAK_GATE: "1"
+      # APFS keeps ACLs: the ACL tests (046d, 046h, 046i) must run.
+      VIPS_TEST_REQUIRE_ACL: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Homebrew vips and PHP 8.5
+        run: |
+          brew install vips php@8.5 autoconf pkgconf
+          /opt/homebrew/opt/php@8.5/bin/php --version
+          echo "libvips $(pkg-config --modversion vips)"
+
+      - name: scripts/test.sh 8.5 (-Werror)
+        env:
+          TEST_PHP_ARGS: --show-diff
+        run: scripts/test.sh 8.5
