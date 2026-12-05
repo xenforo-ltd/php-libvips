@@ -17,6 +17,13 @@ enum Format: string
 
 
 
+enum BlendMode
+{
+    case Over;
+    case Multiply;
+    case Screen;
+    case Overlay;
+}
 
 /**
  * @strict-properties
@@ -56,6 +63,11 @@ final class Image
     public function hasIccProfile(): bool {}
 
     public function colourspace(): string {}
+
+    // Draws the first frame of $overlay with its top-left corner at ($x, $y) of every frame; the parts
+    // outside the frame are cut off. Both become 8-bit sRGB first: so is the result, with an alpha band
+    // when either had one.
+    public function composite(Image $overlay, int $x, int $y, BlendMode $mode = BlendMode::Over): Image {}
 
     // Multiplies the alpha band by $factor (0 to 1), adding an opaque one first when there is none.
     public function multiplyAlpha(float $factor): Image {}

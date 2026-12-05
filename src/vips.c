@@ -97,6 +97,7 @@ static PHP_MINIT_FUNCTION(vips)
 	php_vips_register_ini(module_number, type);
 
 	php_vips_format_ce = register_class_Vips_Format();
+	php_vips_blend_mode_ce = register_class_Vips_BlendMode();
 	php_vips_image_ce = register_class_Vips_Image();
 	php_vips_image_register_handlers();
 	register_class_Vips_Vips();

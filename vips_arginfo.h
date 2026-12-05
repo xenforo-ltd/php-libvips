@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 9f815e1aca5f98b8915e5a540cf2aae97ba2a10e */
+ * Stub hash: 96e155e5db5b1822c67dbe39feca609449fead6a */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Image___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -45,6 +45,13 @@ ZEND_END_ARG_INFO()
 #define arginfo_class_Vips_Image_hasIccProfile arginfo_class_Vips_Image_hasAlpha
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_colourspace, 0, 0, IS_STRING, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_composite, 0, 3, Vips\\Image, 0)
+	ZEND_ARG_OBJ_INFO(0, overlay, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, x, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, y, IS_LONG, 0)
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, mode, Vips\\BlendMode, 0, "Vips\\BlendMode::Over")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_multiplyAlpha, 0, 1, Vips\\Image, 0)
@@ -114,6 +121,7 @@ ZEND_METHOD(Vips_Image, frameDelays);
 ZEND_METHOD(Vips_Image, loopCount);
 ZEND_METHOD(Vips_Image, hasIccProfile);
 ZEND_METHOD(Vips_Image, colourspace);
+ZEND_METHOD(Vips_Image, composite);
 ZEND_METHOD(Vips_Image, multiplyAlpha);
 ZEND_METHOD(Vips_Image, flatten);
 ZEND_METHOD(Vips_Image, addAlpha);
@@ -145,6 +153,7 @@ static const zend_function_entry class_Vips_Image_methods[] = {
 	ZEND_ME(Vips_Image, loopCount, arginfo_class_Vips_Image_loopCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, hasIccProfile, arginfo_class_Vips_Image_hasIccProfile, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, colourspace, arginfo_class_Vips_Image_colourspace, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, composite, arginfo_class_Vips_Image_composite, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, multiplyAlpha, arginfo_class_Vips_Image_multiplyAlpha, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, flatten, arginfo_class_Vips_Image_flatten, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, addAlpha, arginfo_class_Vips_Image_addAlpha, ZEND_ACC_PUBLIC)
@@ -199,6 +208,21 @@ static zend_class_entry *register_class_Vips_Format(void)
 	zend_string *enum_case_Jxl_value_str = zend_string_init("jxl", strlen("jxl"), 1);
 	ZVAL_STR(&enum_case_Jxl_value, enum_case_Jxl_value_str);
 	zend_enum_add_case_cstr(class_entry, "Jxl", &enum_case_Jxl_value);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_Vips_BlendMode(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("Vips\\BlendMode", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Over", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Multiply", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Screen", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Overlay", NULL);
 
 	return class_entry;
 }
