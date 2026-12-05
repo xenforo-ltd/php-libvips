@@ -1,0 +1,4 @@
+http://nginx/?w=avatar
+http://nginx/?w=gif
+http://nginx/?w=webp
+http://nginx/?w=avif

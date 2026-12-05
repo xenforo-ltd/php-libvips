@@ -1,0 +1,23 @@
+# Driven by scripts/fpm-check.sh, which sets FPM_CTX (a build context made from the tracked files).
+name: php-libvips-fpm
+services:
+  php:
+    build:
+      context: ${FPM_CTX:?run scripts/fpm-check.sh}
+    image: php-libvips-fpm:check
+    environment:
+      # With 18 libvips/libaom threads per worker, glibc's default (8 x CPUs) malloc arenas fragment and
+      # AVIF encodes push each worker's RSS to a ~300 MB plateau, not unbounded growth. A single arena keeps
+      # it at ~50 MB. FPM_MALLOC_ARENA_MAX=0 restores glibc's default.
+      MALLOC_ARENA_MAX: ${FPM_MALLOC_ARENA_MAX:-1}
+  nginx:
+    image: nginx:1.28-alpine
+    depends_on: [php]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+  oha:
+    image: ghcr.io/hatoo/oha:1.17.0
+    profiles: [load]
+    depends_on: [nginx]
+    volumes:
+      - ./urls.txt:/urls.txt:ro
