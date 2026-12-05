@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project are listed here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/). Before 1.0, minor versions may break compatibility.
+
+## [0.1.0] - 2026-12-05
+
+### Features
+
+- Add the extension with its settings, format policy and startup environment
+- Load images from strings and files and read their properties
+- Save images to strings, stripping metadata by default
+- Write files atomically, keeping their permissions and ACLs
+- Create blank images and read pixels
+- Convert colour spaces, sharpen and strip metadata
+- Add alpha operations
+- Composite images
+- Resize, crop, rotate, flip, orient and make thumbnails
+
+### Documentation
+
+- Add user and contributor documentation
+
+### Other
+
+- Add Docker images for the supported distributions, sanitizers and PIE
+- Add the git-cliff configuration
+
+
