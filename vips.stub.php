@@ -31,6 +31,9 @@ final class Image
 
     public static function fromString(string $data, array $options = []): Image {}
 
+    // $background: 'white', 'black', 'transparent', '#rgb', '#rrggbb', '#rrggbbaa', or a list of 3 or 4 ints (0-255).
+    public static function blank(int $width, int $height, array|string $background = 'white'): Image {}
+
     public function width(): int {}
 
     public function height(): int {}
@@ -53,6 +56,9 @@ final class Image
     public function hasIccProfile(): bool {}
 
     public function colourspace(): string {}
+
+    /** @return array{red:int,green:int,blue:int,alpha:int} */
+    public function pixelAt(int $x, int $y): array {}
 
     /** @param array{quality?:int,progressive?:bool,optimizeCoding?:bool,compression?:int,palette?:bool,effort?:int,dither?:float,bitdepth?:int,lossless?:bool,distance?:float,keepIcc?:bool,stripMetadata?:bool} $options */
     public function writeToFile(string $path, ?Format $format = null, array $options = []): void {}
