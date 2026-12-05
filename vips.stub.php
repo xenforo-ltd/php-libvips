@@ -53,6 +53,9 @@ final class Image
     public function hasIccProfile(): bool {}
 
     public function colourspace(): string {}
+
+    /** @param array{quality?:int,progressive?:bool,optimizeCoding?:bool,compression?:int,palette?:bool,effort?:int,dither?:float,bitdepth?:int,lossless?:bool,distance?:float,keepIcc?:bool,stripMetadata?:bool} $options */
+    public function writeToString(Format $format, array $options = []): string {}
 }
 
 final class Vips
