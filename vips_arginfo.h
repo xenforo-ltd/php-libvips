@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 96e155e5db5b1822c67dbe39feca609449fead6a */
+ * Stub hash: e124058fd4927cb875b16305f74d3bf1cc586dd5 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Image___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -47,6 +47,38 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Vips_Image_colourspace, 0, 0, IS_STRING, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_thumbnail, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, width, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, height, IS_LONG, 1, "null")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, crop, Vips\\Crop, 0, "Vips\\Crop::None")
+	ZEND_ARG_OBJ_INFO_WITH_DEFAULT_VALUE(0, size, Vips\\Size, 0, "Vips\\Size::Down")
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, autoOrient, _IS_BOOL, 0, "false")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_resize, 0, 2, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, width, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, height, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_crop, 0, 4, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, x, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, y, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, width, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, height, IS_LONG, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_rotate, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, degrees, IS_DOUBLE, 0)
+	ZEND_ARG_TYPE_MASK(0, background, MAY_BE_ARRAY|MAY_BE_STRING, "\'transparent\'")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_flip, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_OBJ_INFO(0, direction, Vips\\Direction, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_autoOrient, 0, 0, Vips\\Image, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_composite, 0, 3, Vips\\Image, 0)
 	ZEND_ARG_OBJ_INFO(0, overlay, Vips\\Image, 0)
 	ZEND_ARG_TYPE_INFO(0, x, IS_LONG, 0)
@@ -62,8 +94,7 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_flatten, 0, 0, V
 	ZEND_ARG_TYPE_MASK(0, background, MAY_BE_ARRAY|MAY_BE_STRING, "\'white\'")
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_addAlpha, 0, 0, Vips\\Image, 0)
-ZEND_END_ARG_INFO()
+#define arginfo_class_Vips_Image_addAlpha arginfo_class_Vips_Image_autoOrient
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_toColourspace, 0, 1, Vips\\Image, 0)
 	ZEND_ARG_TYPE_INFO(0, space, IS_STRING, 0)
@@ -121,6 +152,12 @@ ZEND_METHOD(Vips_Image, frameDelays);
 ZEND_METHOD(Vips_Image, loopCount);
 ZEND_METHOD(Vips_Image, hasIccProfile);
 ZEND_METHOD(Vips_Image, colourspace);
+ZEND_METHOD(Vips_Image, thumbnail);
+ZEND_METHOD(Vips_Image, resize);
+ZEND_METHOD(Vips_Image, crop);
+ZEND_METHOD(Vips_Image, rotate);
+ZEND_METHOD(Vips_Image, flip);
+ZEND_METHOD(Vips_Image, autoOrient);
 ZEND_METHOD(Vips_Image, composite);
 ZEND_METHOD(Vips_Image, multiplyAlpha);
 ZEND_METHOD(Vips_Image, flatten);
@@ -153,6 +190,12 @@ static const zend_function_entry class_Vips_Image_methods[] = {
 	ZEND_ME(Vips_Image, loopCount, arginfo_class_Vips_Image_loopCount, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, hasIccProfile, arginfo_class_Vips_Image_hasIccProfile, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, colourspace, arginfo_class_Vips_Image_colourspace, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, thumbnail, arginfo_class_Vips_Image_thumbnail, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, resize, arginfo_class_Vips_Image_resize, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, crop, arginfo_class_Vips_Image_crop, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, rotate, arginfo_class_Vips_Image_rotate, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, flip, arginfo_class_Vips_Image_flip, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, autoOrient, arginfo_class_Vips_Image_autoOrient, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, composite, arginfo_class_Vips_Image_composite, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, multiplyAlpha, arginfo_class_Vips_Image_multiplyAlpha, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, flatten, arginfo_class_Vips_Image_flatten, ZEND_ACC_PUBLIC)
@@ -208,6 +251,47 @@ static zend_class_entry *register_class_Vips_Format(void)
 	zend_string *enum_case_Jxl_value_str = zend_string_init("jxl", strlen("jxl"), 1);
 	ZVAL_STR(&enum_case_Jxl_value, enum_case_Jxl_value_str);
 	zend_enum_add_case_cstr(class_entry, "Jxl", &enum_case_Jxl_value);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_Vips_Crop(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("Vips\\Crop", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "None", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Centre", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Attention", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Entropy", NULL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_Vips_Size(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("Vips\\Size", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Down", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Both", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Force", NULL);
+
+	return class_entry;
+}
+
+static zend_class_entry *register_class_Vips_Direction(void)
+{
+	zend_class_entry *class_entry = zend_register_internal_enum("Vips\\Direction", IS_UNDEF, NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Horizontal", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Vertical", NULL);
+
+	zend_enum_add_case_cstr(class_entry, "Both", NULL);
 
 	return class_entry;
 }

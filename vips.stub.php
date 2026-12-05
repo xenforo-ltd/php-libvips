@@ -14,8 +14,27 @@ enum Format: string
     case Jxl = 'jxl';
 }
 
+enum Crop
+{
+    case None;
+    case Centre;
+    case Attention;
+    case Entropy;
+}
 
+enum Size
+{
+    case Down;
+    case Both;
+    case Force;
+}
 
+enum Direction
+{
+    case Horizontal;
+    case Vertical;
+    case Both;
+}
 
 enum BlendMode
 {
@@ -63,6 +82,22 @@ final class Image
     public function hasIccProfile(): bool {}
 
     public function colourspace(): string {}
+
+    public function thumbnail(int $width, ?int $height = null, Crop $crop = Crop::None, Size $size = Size::Down, bool $autoOrient = false): Image {}
+
+    public function resize(int $width, int $height): Image {}
+
+    public function crop(int $x, int $y, int $width, int $height): Image {}
+
+    // Positive degrees turn clockwise. Right angles move pixels and keep the image's format. Any other
+    // angle resamples: the image becomes 8-bit sRGB (or 8-bit b-w when $background is grey), and
+    // $background (as for blank()) fills the uncovered corners; an alpha band is added when it is
+    // not opaque.
+    public function rotate(float $degrees, array|string $background = 'transparent'): Image {}
+
+    public function flip(Direction $direction): Image {}
+
+    public function autoOrient(): Image {}
 
     // Draws the first frame of $overlay with its top-left corner at ($x, $y) of every frame; the parts
     // outside the frame are cut off. Both become 8-bit sRGB first: so is the result, with an alpha band
