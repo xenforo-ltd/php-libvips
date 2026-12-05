@@ -26,5 +26,3 @@ All notable changes to this project are listed here. The format follows
 
 - Add Docker images for the supported distributions, sanitizers and PIE
 - Add the git-cliff configuration
-
-
