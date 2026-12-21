@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/xenforo-ltd/php-libvips/security/advisories/new
+    about: Report it privately, not in a public issue. SECURITY.md says what to include.
+  - name: Ask a question
+    url: https://github.com/xenforo-ltd/php-libvips/discussions/categories/q-a
+    about: Installing, configuring or using the extension.
+  - name: Suggest a change to the API or a feature
+    url: https://github.com/xenforo-ltd/php-libvips/discussions/categories/ideas
+    about: Ideas and feedback on the API before 1.0.

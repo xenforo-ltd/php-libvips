@@ -1,0 +1,78 @@
+name: Bug report
+description: The extension doesn't build, crashes, or gives the wrong result.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security problem, such as getting past a limit or the format allowlist, [report it privately](https://github.com/xenforo-ltd/php-libvips/security/advisories/new) instead.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include any error message or exception in full.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce it
+      description: |
+        The shortest PHP code that shows it, and the image if one is involved. Attach the image, or say where to get one. Don't attach anything private.
+      render: php
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: false
+
+  - type: textarea
+    id: ri
+    attributes:
+      label: Output of `php --ri libvips`
+      description: Run it with the PHP that has the problem. If the extension doesn't load, say so and paste the error.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: php
+    attributes:
+      label: PHP version and how it runs
+      placeholder: 8.3.38, PHP-FPM
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and where libvips came from
+      placeholder: AlmaLinux 9, Remi's vips 8.19.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed the extension
+      options:
+        - PIE
+        - Built by hand (phpize)
+        - Another way (say which below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: build-output
+    attributes:
+      label: Build output
+      description: If it failed to build, paste the output from the first error onwards.
+      render: shell
+    validations:
+      required: false
