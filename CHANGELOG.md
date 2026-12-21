@@ -4,6 +4,12 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may break compatibility.
 
+## [0.1.1] - 2026-12-21
+
+### Fixes
+
+- Write files below execute-only directories on PHP 8.1 with glibc
+
 ## [0.1.0] - 2026-12-05
 
 ### Features
