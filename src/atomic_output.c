@@ -1,3 +1,9 @@
+/* glibc defines O_PATH only under _GNU_SOURCE. PHP 8.2+ phpize sets it before this file's
+ * system headers; PHP 8.1 sets it only in php_config.h, after them. */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+
 #ifdef HAVE_CONFIG_H
 #include "config.h"
 #endif
