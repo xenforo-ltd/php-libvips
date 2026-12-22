@@ -445,10 +445,10 @@ void php_vips_env_restore(php_vips_env_saved *saved)
 	php_vips_env_trace_write(trace_restored, sizeof(trace_restored) - 1);
 #endif
 	/* What was set during initialisation (libvips' VIPSHOME, the prefix it guessed, and
-	 * G_MESSAGES_DEBUG; the extension's RAYON_NUM_THREADS, src/runtime.c) went into the installed
-	 * array, or libc's copy of it, and is dropped with it; the strings belong to libc, which tracks or
-	 * deliberately keeps the strings setenv() allocates. Only the arrays and the snapshot's strings
-	 * are ours. */
+	 * G_MESSAGES_DEBUG; the extension's RAYON_NUM_THREADS and VIPS_MIN_STACK_SIZE, src/runtime.c) went
+	 * into the installed array, or libc's copy of it, and is dropped with it; the strings belong to libc,
+	 * which tracks or deliberately keeps the strings setenv() allocates. Only the arrays and the
+	 * snapshot's strings are ours. */
 	if (PHP_VIPS_ENVIRON == saved->installed) {
 		/* libc kept the installed array (VIPSHOME and RAYON_NUM_THREADS were already there, and only
 		 * replaced, say): the request's own array comes back, exactly as it was. */

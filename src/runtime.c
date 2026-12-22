@@ -337,6 +337,13 @@ static gpointer php_vips_init_once(gpointer data)
 	/* Before any libvips thread can exist. */
 	php_vips_pin_module();
 #endif
+	/* libvips 8.13 and later always raise the default stack size of new threads to 2 MB, in vips_init();
+	 * 8.12 does so only when this is set. With musl's 128 KB, libaom overflowed the stack in the AVIF probe
+	 * on ARM64 (Alpine 3.15 and 3.16), so the first use of the extension crashed PHP. An administrator's
+	 * value is kept. On failure (out of memory) the default stays. */
+	if (vips_version(0) == 8 && vips_version(1) < 13) {
+		(void)setenv("VIPS_MIN_STACK_SIZE", "2m", 0);
+	}
 	started = vips_init(PHP_VIPS_ARGV0) == 0;
 	/* orc reads ORC_CODE only in its first orc_init(). If something else in the process called it
 	 * before vips_init() did, the override above came too late, and orc would compile into its code
