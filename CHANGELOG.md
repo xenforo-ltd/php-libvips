@@ -4,6 +4,12 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may break compatibility.
 
+## [0.1.2] - 2026-12-22
+
+### Fixes
+
+- Stop PHP crashing on Alpine 3.15 and 3.16 on ARM64
+
 ## [0.1.1] - 2026-12-21
 
 ### Fixes

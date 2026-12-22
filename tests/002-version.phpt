@@ -10,7 +10,7 @@ var_dump(is_string($v));
 var_dump(preg_match('/^\d+\.\d+\.\d+$/', $v));
 var_dump(version_compare($v, '8.12.0', '>='));
 --EXPECT--
-string(5) "0.1.1"
+string(5) "0.1.2"
 bool(true)
 int(1)
 bool(true)
