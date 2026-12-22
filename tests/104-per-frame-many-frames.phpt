@@ -115,14 +115,25 @@ $round = function () use ($large, $dot, $unlimited_sharpen, $unlimited_both): ar
     unset($joined);
     return $lines;
 };
+// libvips' worker threads free their buffers just after the call that used them returns (see test
+// 105), so wait for the count to settle before the rounds, and to come back to it after them.
+// Bounded: a real leak stays, and fails the comparison.
 $round();
 gc_collect_cycles();
 $base = Vips::memoryStats();
+for ($same = 0; $same < 50; $same = $now['allocations'] === $base['allocations'] ? $same + 1 : 0, $base = $now) {
+    usleep(10000);
+    $now = Vips::memoryStats();
+}
 for ($i = 0; $i < 3; $i++) {
     echo implode("\n", $round()), "\n";
 }
 gc_collect_cycles();
 $after = Vips::memoryStats();
+for ($i = 0; $i < 200 * $factor && $after['allocations'] !== $base['allocations']; $i++) {
+    usleep(10000);
+    $after = Vips::memoryStats();
+}
 var_dump($after['allocations'] === $base['allocations'], $after['memory'] <= $base['memory'] + 65536);
 // The images are still usable afterwards.
 var_dump($large->flip(Direction::Vertical)->composite($dot, 0, 0)->frames() === 3 * $frames);
