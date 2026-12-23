@@ -17,8 +17,8 @@ The extension is called `libvips` (`extension=libvips`, `ext-libvips`), and the 
 sudo apt-get install build-essential autoconf pkg-config unzip php-dev php-cli libvips-dev
 ```
 
-For AVIF, also install libheif's AV1 plugins: `libheif-plugin-aomdec`, `libheif-plugin-aomenc` and
-`libheif-plugin-dav1d`. They are recommended packages, so `--no-install-recommends` leaves them out.
+On Debian 13, Ubuntu 24.04 and later, saving AVIF also needs `libheif-plugin-aomenc`. It's a recommended
+package, so `--no-install-recommends` leaves it out. Debian 12 and Ubuntu 22.04 have it built in.
 
 | Distribution | libvips | Notes |
 |---|---|---|
@@ -28,21 +28,19 @@ For AVIF, also install libheif's AV1 plugins: `libheif-plugin-aomdec`, `libheif-
 | Debian 13 | 8.16 | |
 | Ubuntu 26.04 | 8.18 | |
 
-### AlmaLinux, Rocky Linux and other EL9
+### AlmaLinux, Rocky Linux and other EL9 and EL10
 
-Neither the distribution nor EPEL has libvips, and the stock PHP (8.0) is too old. [Remi's
-repository](https://rpms.remirepo.net/) has both:
+Neither the distribution nor EPEL has libvips, and EL9's own PHP (8.0) is too old. [Remi's
+repository](https://rpms.remirepo.net/) has both libvips and newer versions of PHP:
 
 ```sh
 sudo dnf install epel-release dnf-plugins-core
 sudo dnf config-manager --set-enabled crb
-sudo dnf install https://rpms.remirepo.net/enterprise/remi-release-9.rpm
+sudo dnf install https://rpms.remirepo.net/enterprise/remi-release-$(rpm -E %rhel).rpm
 sudo dnf module reset php
 sudo dnf module enable php:remi-8.5
 sudo dnf install php-cli php-devel php-zip vips-devel gcc make autoconf automake libtool pkgconf git
 ```
-
-EL10 has not been tried yet.
 
 ### macOS (Homebrew)
 
@@ -52,6 +50,37 @@ export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig${PKG_CONFIG_PA
 ```
 
 The `PKG_CONFIG_PATH` line is needed because Homebrew's libvips depends on the keg-only `libarchive`.
+
+### Docker
+
+In images based on the [official PHP ones](https://hub.docker.com/_/php),
+[install-php-extensions](https://github.com/mlocati/install-php-extensions) 0.14.0 or later installs
+libvips, then builds and enables the extension, so you can skip step 2:
+
+```dockerfile
+FROM php:8.4-fpm
+
+ADD --chmod=0755 https://github.com/mlocati/install-php-extensions/releases/latest/download/install-php-extensions /usr/local/bin/
+
+RUN install-php-extensions xenforo/libvips
+```
+
+Use the full name: `libvips` on its own isn't accepted. The older `docker-php-extension-installer`
+project, whose script has the same name, doesn't support this extension.
+
+That leaves out some optional libraries. To save AVIF (and, on Alpine, JPEG XL), add them too:
+
+```dockerfile
+# Debian 13 (Debian 12 doesn't need it)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libheif-plugin-aomenc \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+```dockerfile
+# Alpine
+RUN apk add --no-cache vips-heif libheif-aom vips-jxl
+```
 
 ## 2. Install the extension
 
