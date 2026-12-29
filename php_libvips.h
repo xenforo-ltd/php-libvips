@@ -8,7 +8,7 @@
 extern zend_module_entry libvips_module_entry;
 #define phpext_libvips_ptr (&libvips_module_entry)
 
-#define PHP_VIPS_VERSION "0.1.3"
+#define PHP_VIPS_VERSION "0.2.0"
 
 #if defined(ZTS) && defined(COMPILE_DL_LIBVIPS)
 ZEND_TSRMLS_CACHE_EXTERN()

@@ -4,6 +4,12 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may break compatibility.
 
+## [0.2.0] - 2026-12-29
+
+### Features
+
+- Add embed() to pad or cut images on a canvas, and blur()
+
 ## [0.1.3] - 2026-12-29
 
 ### Fixes
