@@ -89,6 +89,12 @@ final class Image
 
     public function crop(int $x, int $y, int $width, int $height): Image {}
 
+    // Places the image with its top-left corner at ($x, $y) of a $width x $height canvas, in every frame.
+    // The parts outside the canvas are cut off, and $background (as for blank()) fills what the image
+    // does not cover; the image's own transparency is kept. The image becomes 8-bit sRGB (or 8-bit b-w
+    // when it was grey and $background is grey); an alpha band is added when $background is not opaque.
+    public function embed(int $x, int $y, int $width, int $height, array|string $background = 'transparent'): Image {}
+
     // Positive degrees turn clockwise. Right angles move pixels and keep the image's format. Any other
     // angle resamples: the image becomes 8-bit sRGB (or 8-bit b-w when $background is grey), and
     // $background (as for blank()) fills the uncovered corners; an alpha band is added when it is
@@ -124,6 +130,10 @@ final class Image
     // Unsharp masking of the lightness, as libvips' sharpen. $sigma: 0.000001 to 10; $x1, $m1 and
     // $m2: 0 to 1000000.
     public function sharpen(float $sigma = 0.5, float $x1 = 2.0, float $m1 = 0.0, float $m2 = 3.0): Image {}
+
+    // Gaussian blur, keeping the image's format. $sigma is the standard deviation in pixels:
+    // 0 (no blur) to 100.
+    public function blur(float $sigma): Image {}
 
     // Drops all metadata (EXIF, XMP, IPTC, orientation, comments, ...) but the frame layout, delays
     // and loop count, and the ICC profile when $keepIcc. The pixels are not changed.

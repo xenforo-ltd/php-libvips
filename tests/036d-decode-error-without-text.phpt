@@ -38,6 +38,7 @@ echo Image::fromString($data)->crop(0, 0, 4, 4)->width(), " (loads and decodes w
 $ops = [
     'crop' => fn (Image $i) => $i->crop(0, 0, 4, 4),
     'sharpen' => fn (Image $i) => $i->sharpen(),
+    'blur' => fn (Image $i) => $i->blur(2),
     'rotate' => fn (Image $i) => $i->rotate(90),
 ];
 foreach ($ops as $name => $op) {
@@ -50,6 +51,13 @@ foreach ($ops as $name => $op) {
         }
     }
 }
+// embed() reads the image again after it failed, and libvips 8.18 then has something to say.
+try {
+    Image::fromString($data, ['failOn' => 'warning'])->embed(1, 1, 40, 40)->writeToString(Format::Png);
+    echo "embed: written\n";
+} catch (Vips\Exception $e) {
+    echo 'embed: ', get_class($e), ': ', substr($e->getMessage(), 0, 22), "\n";
+}
 --EXPECT--
 4 (loads and decodes without failOn)
 crop png: Vips\DecodeException: Unable to decode image: image data could not be decoded
@@ -58,6 +66,10 @@ crop webp: Vips\DecodeException: Unable to decode image: image data could not be
 sharpen png: Vips\DecodeException: Unable to decode image: image data could not be decoded
 sharpen jpeg: Vips\DecodeException: Unable to decode image: image data could not be decoded
 sharpen webp: Vips\DecodeException: Unable to decode image: image data could not be decoded
+blur png: Vips\DecodeException: Unable to decode image: image data could not be decoded
+blur jpeg: Vips\DecodeException: Unable to decode image: image data could not be decoded
+blur webp: Vips\DecodeException: Unable to decode image: image data could not be decoded
 rotate png: Vips\DecodeException: Unable to decode image: image data could not be decoded
 rotate jpeg: Vips\DecodeException: Unable to decode image: image data could not be decoded
 rotate webp: Vips\DecodeException: Unable to decode image: image data could not be decoded
+embed: Vips\DecodeException: Unable to decode image

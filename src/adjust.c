@@ -29,6 +29,46 @@ int php_vips_to_8bit_rgb(VipsImage *in, VipsImage **out)
 	return 0;
 }
 
+/* Gives a new reference to in as an image that can hold the 8-bit sRGB colour rgba, and the colour as
+ * one value per band of it. The image becomes 8-bit sRGB or b-w; b-w becomes sRGB unless the colour is
+ * grey; an alpha band is added unless the colour is opaque. 0, or -1 with a libvips error set. */
+int php_vips_match_background(VipsImage *in, const double rgba[4], VipsImage **out,
+							  double values[PHP_VIPS_BACKGROUND_BANDS])
+{
+	VipsImage *t;
+	VipsImage *next;
+	bool grey = rgba[0] == rgba[1] && rgba[1] == rgba[2];
+	int bands;
+	int colour_bands;
+
+	if ((grey ? php_vips_to_8bit_srgb(in, &t) : php_vips_to_8bit_rgb(in, &t)) != 0) {
+		return -1;
+	}
+	if (rgba[3] < 255.0 && !vips_image_hasalpha(t)) {
+		if (vips_addalpha(t, &next, NULL) != 0) {
+			g_object_unref(t);
+			return -1;
+		}
+		g_object_unref(t);
+		t = next;
+	}
+	bands = vips_image_get_bands(t);
+	if (bands > PHP_VIPS_BACKGROUND_BANDS) {
+		vips_error("background", "%s", "too many bands");
+		g_object_unref(t);
+		return -1;
+	}
+	colour_bands = vips_image_hasalpha(t) ? bands - 1 : bands;
+	for (int i = 0; i < colour_bands; i++) {
+		values[i] = colour_bands < 3 ? rgba[0] : i < 3 ? rgba[i] : 0.0;
+	}
+	if (colour_bands < bands) {
+		values[colour_bands] = rgba[3];
+	}
+	*out = t;
+	return 0;
+}
+
 /* Puts out (a new reference, or NULL after a failure) into a new Image derived from intern at pipeline
  * depth depth, or throws "<context>: <libvips error>" when it is NULL. FAILURE with an exception
  * thrown. */
@@ -240,6 +280,99 @@ ZEND_METHOD(Vips_Image, sharpen)
 							 php_vips_per_frame(intern->image, php_vips_frame_sharpen, &args),
 							 php_vips_depth(intern->depth, PHP_VIPS_DEPTH_SHARPEN, intern->image, true),
 							 "Unable to sharpen image");
+}
+
+/* ---- blur ------------------------------------------------------------------------------- */
+
+#define PHP_VIPS_BLUR_SIGMA_MAX 100.0
+
+static int php_vips_frame_blur(VipsImage *frame, VipsImage **out, void *ctx)
+{
+	const double *sigma = ctx;
+
+	return vips_gaussblur(frame, out, *sigma, NULL);
+}
+
+/* in blurred, in its own format. NULL with a libvips error set. */
+static VipsImage *php_vips_blur(VipsImage *in, double sigma)
+{
+	VipsBandFormat format = vips_image_get_format(in);
+	double max_alpha = format == VIPS_FORMAT_USHORT ? 65535.0 : 255.0;
+	VipsImage *premultiplied = NULL;
+	VipsImage *blurred = NULL;
+	VipsImage *straight = NULL;
+	VipsImage *rounded = NULL;
+	VipsImage *out = NULL;
+
+	/* A convolution: one frame at a time, so frames do not bleed into each other. */
+	if (!vips_image_hasalpha(in)) {
+		return php_vips_per_frame(in, php_vips_frame_blur, &sigma);
+	}
+	/* Premultiplied, so the colours of transparent pixels do not show in the soft edges. Pixel by
+	 * pixel but for the blur, so the whole strip of frames at once; the animation fields are kept. */
+	if (vips_premultiply(in, &premultiplied, "max_alpha", max_alpha, NULL) != 0) {
+		return NULL;
+	}
+	blurred = php_vips_per_frame(premultiplied, php_vips_frame_blur, &sigma);
+	if (blurred == NULL || vips_unpremultiply(blurred, &straight, "max_alpha", max_alpha, NULL) != 0) {
+		goto done;
+	}
+	/* The cast truncates. */
+	if (vips_band_format_isint(format)) {
+		if (vips_round(straight, &rounded, VIPS_OPERATION_ROUND_RINT, NULL) != 0) {
+			goto done;
+		}
+	} else {
+		rounded = g_object_ref(straight);
+	}
+	if (vips_cast(rounded, &out, format, NULL) != 0) {
+		out = NULL;
+	}
+
+done:
+	VIPS_UNREF(premultiplied);
+	VIPS_UNREF(blurred);
+	VIPS_UNREF(straight);
+	VIPS_UNREF(rounded);
+	return out;
+}
+
+ZEND_METHOD(Vips_Image, blur)
+{
+	double sigma;
+	php_vips_image *intern;
+
+	ZEND_PARSE_PARAMETERS_START(1, 1)
+	Z_PARAM_DOUBLE(sigma)
+	ZEND_PARSE_PARAMETERS_END();
+
+	if (!php_vips_ensure_init()) {
+		RETURN_THROWS();
+	}
+	intern = php_vips_image_this(ZEND_THIS);
+	if (intern == NULL) {
+		RETURN_THROWS();
+	}
+	/* Written so NaN fails too. */
+	if (!(sigma >= 0.0 && sigma <= PHP_VIPS_BLUR_SIGMA_MAX)) {
+		zend_argument_value_error(1, "must be between 0 and 100");
+		RETURN_THROWS();
+	}
+
+	/* Nothing to blur. Images are immutable, so the new Image can share this one's. */
+	if (sigma == 0.0) {
+		g_object_ref(intern->image);
+		php_vips_image_return_derived(return_value, intern, intern->image, intern->depth);
+		return;
+	}
+
+	if (php_vips_image_unnest(intern) != SUCCESS) {
+		RETURN_THROWS();
+	}
+	vips_error_clear();
+	php_vips_return_or_throw(return_value, intern, php_vips_blur(intern->image, sigma),
+							 php_vips_depth(intern->depth, PHP_VIPS_DEPTH_BLUR, intern->image, true),
+							 "Unable to blur image");
 }
 
 /* ---- stripMetadata ---------------------------------------------------------------------- */

@@ -46,6 +46,7 @@ for ($k = 0; $k < 20; $k++) {
         $img = Image::fromFile($dir . $f, ['allFrames' => true]);
         $img->thumbnail(40, 30, Crop::Attention, autoOrient: true)->crop(2, 2, 20, 20)->rotate(90)
             ->flip(Direction::Vertical)->composite($overlay, 1, 1)->sharpen()->writeToString(Format::Webp);
+        $img->blur(2)->embed(-2, 3, 50, 40)->blur(1)->embed(60, 0, 20, 20, 'white')->writeToString(Format::Webp);
         $img->rotate(30)->multiplyAlpha(0.5)->flatten()->stripMetadata()->pixelAt(0, 0);
         Image::fromString(file_get_contents($dir . $f))->thumbnail(8)->writeToString(Format::Gif);
     }

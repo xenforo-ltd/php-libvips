@@ -315,7 +315,8 @@ VipsFailOn php_vips_fail_on_to_vips(php_vips_fail_on level);
  *   flip 1334, rotate(90) 1283, crop 2085, stripMetadata 2085, rotate(0.5)+crop 303, resize 221,
  *   thumbnail 175, composite 143 (108 on a 3-frame animation), multiplyAlpha 334, multiplyAlpha+flatten
  *   195, multiplyAlpha+flatten+addAlpha 195, toColourspace lab/srgb 173, grey16/srgb 203, cmyk/srgb
- *   483, sharpen 43.
+ *   483, sharpen 43. Measured later, with flip at 1288: blur 167 (90 with alpha), embed 1241 (421 with
+ *   the image off the canvas).
  * The costs below are 1334 / calls, rounded up with room to spare, so every one of those chains
  * crashes beyond 1600 units. The limit is a twelfth of that, under the "a third" the design asks for,
  * because musl's (Alpine's) default thread stack is 128 KB, a quarter of macOS's: there it still
@@ -337,6 +338,8 @@ VipsFailOn php_vips_fail_on_to_vips(php_vips_fail_on level);
 #define PHP_VIPS_DEPTH_ADD_ALPHA 1
 #define PHP_VIPS_DEPTH_COLOURSPACE 10
 #define PHP_VIPS_DEPTH_SHARPEN 40
+#define PHP_VIPS_DEPTH_BLUR 16
+#define PHP_VIPS_DEPTH_EMBED 4
 #define PHP_VIPS_DEPTH_STRIP 1
 /* What php_vips_per_frame() adds for an animation (split, join, metadata copy). */
 #define PHP_VIPS_DEPTH_PER_FRAME 4
@@ -428,6 +431,7 @@ ZEND_METHOD(Vips_Image, colourspace);
 ZEND_METHOD(Vips_Image, thumbnail);
 ZEND_METHOD(Vips_Image, resize);
 ZEND_METHOD(Vips_Image, crop);
+ZEND_METHOD(Vips_Image, embed);
 ZEND_METHOD(Vips_Image, rotate);
 ZEND_METHOD(Vips_Image, flip);
 ZEND_METHOD(Vips_Image, autoOrient);
@@ -437,6 +441,7 @@ ZEND_METHOD(Vips_Image, flatten);
 ZEND_METHOD(Vips_Image, addAlpha);
 ZEND_METHOD(Vips_Image, toColourspace);
 ZEND_METHOD(Vips_Image, sharpen);
+ZEND_METHOD(Vips_Image, blur);
 ZEND_METHOD(Vips_Image, stripMetadata);
 ZEND_METHOD(Vips_Image, blank);
 ZEND_METHOD(Vips_Image, pixelAt);

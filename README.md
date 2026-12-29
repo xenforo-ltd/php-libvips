@@ -49,8 +49,8 @@ pie install xenforo/libvips
   applies), every method has a fixed, typed signature, and no PHP code runs on libvips' threads.
 - **Strips metadata when saving** (EXIF, XMP, GPS, comments; the colour profile is kept) unless you ask
   to keep it, and replaces files atomically.
-- **Handles animation.** Animated GIF and WebP keep their frames through thumbnails, crops, rotations
-  and saves.
+- **Handles animation.** Animated GIF and WebP keep their frames through thumbnails, crops, padding,
+  rotations and saves.
 
 ## How it compares
 

@@ -4,6 +4,7 @@
 
 #include <math.h>
 
+#include "adjust.h"
 #include "transform.h"
 
 int php_vips_frame_rot(VipsImage *frame, VipsImage **out, void *ctx)
@@ -34,65 +35,29 @@ static int php_vips_frame_rotate(VipsImage *frame, VipsImage **out, void *ctx)
 }
 
 /*
- * in made ready for a turn by an angle that uncovers corners, and the background they take, one
- * value per band. The image becomes 8-bit sRGB or b-w (the colour is 8-bit sRGB); b-w becomes sRGB
- * unless the colour is grey; an alpha band is added unless the colour is opaque. With an alpha band,
- * the image (as float) and the background are premultiplied, and *premultiplied is set: the caller
- * unpremultiplies the result. Borrows in. NULL with a libvips error set.
+ * in made ready for a turn by an angle that uncovers corners, and the background they take (see
+ * php_vips_match_background()). With an alpha band, the image (as float) and the background are
+ * premultiplied, and *premultiplied is set: the caller unpremultiplies the result. Borrows in. NULL
+ * with a libvips error set.
  */
 static VipsImage *php_vips_rotate_prepare(VipsImage *in, const double rgba[4], VipsArrayDouble **background,
 										  bool *premultiplied)
 {
-	VipsImage *t = NULL;
-	VipsImage *next = NULL;
-	double values[16];
+	VipsImage *t;
+	VipsImage *next;
+	double values[PHP_VIPS_BACKGROUND_BANDS];
 	int bands;
-	int colour_bands;
-	bool alpha;
 
-	if (php_vips_to_8bit_srgb(in, &t) != 0) {
+	if (php_vips_match_background(in, rgba, &t, values) != 0) {
 		return NULL;
 	}
-	if (vips_image_get_bands(t) < 3 && (rgba[0] != rgba[1] || rgba[1] != rgba[2])) {
-		if (vips_colourspace(t, &next, VIPS_INTERPRETATION_sRGB, NULL) != 0) {
-			g_object_unref(t);
-			return NULL;
-		}
-		g_object_unref(t);
-		t = next;
-	}
-	if (rgba[3] < 255.0 && !vips_image_hasalpha(t)) {
-		if (vips_addalpha(t, &next, NULL) != 0) {
-			g_object_unref(t);
-			return NULL;
-		}
-		g_object_unref(t);
-		t = next;
-	}
-
 	bands = vips_image_get_bands(t);
-	if (bands > (int)G_N_ELEMENTS(values)) {
-		vips_error("rotate", "%s", "too many bands");
-		g_object_unref(t);
-		return NULL;
-	}
-	alpha = vips_image_hasalpha(t);
-	colour_bands = alpha ? bands - 1 : bands;
-	for (int i = 0; i < bands; i++) {
-		double value;
-
-		if (alpha && i == bands - 1) {
-			value = rgba[3];
-		} else if (colour_bands < 3) {
-			value = rgba[0]; /* grey */
-		} else {
-			value = i < 3 ? rgba[i] : 0.0;
-		}
+	*premultiplied = vips_image_hasalpha(t);
+	if (*premultiplied) {
 		/* Premultiplied, as the image will be (alpha 255 is 1.0). */
-		values[i] = alpha && i != bands - 1 ? value * rgba[3] / 255.0 : value;
-	}
-	*premultiplied = alpha;
-	if (alpha) {
+		for (int i = 0; i < bands - 1; i++) {
+			values[i] = values[i] * rgba[3] / 255.0;
+		}
 		if (vips_premultiply(t, &next, NULL) != 0) {
 			g_object_unref(t);
 			return NULL;

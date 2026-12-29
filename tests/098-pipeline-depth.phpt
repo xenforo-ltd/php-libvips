@@ -96,6 +96,20 @@ for ($i = 0; $i < 30; $i++) {
     $chain[] = end($chain)->sharpen(1.0);
 }
 echo 'sharpen chain: ', implode(' ', array_map(fn (Image $i) => vips_test_colour_name($i->pixelAt(5, 5)), [$chain[0], $chain[3], $chain[4], $chain[30]])), "\n";
+
+// Solid colours survive any number of blurs, with and without alpha, and shifting back and forth.
+foreach (['#ff0000', '#ff0000c0'] as $colour) {
+    $img = Image::blank(64, 64, $colour);
+    for ($i = 0; $i < 400; $i++) {
+        $img = $img->blur(1);
+    }
+    echo "400 blurs of $colour: ", implode(',', $img->pixelAt(5, 5)), "\n";
+}
+$img = $q;
+for ($i = 0; $i < 3000; $i++) {
+    $img = $i % 2 ? $img->embed(-1, 0, 64, 48, 'black') : $img->embed(1, 0, 65, 48, 'black');
+}
+echo '3000 embeds: ', vips_test_colour_name($img->pixelAt(0, 0)), ' ', vips_test_colour_name($img->pixelAt(63, 0)), "\n";
 --EXPECT--
 2000 composites: 256x256 bands=3, 0 of 2704 sampled pixels wrong (both covered and uncovered)
 freed
@@ -106,3 +120,6 @@ freed
 mixed: 40x30 frames=3 delays=[100,200,300] loop=0
 mixed pixels: red,green,blue corners red white
 sharpen chain: red red red red
+400 blurs of #ff0000: 255,0,0,255
+400 blurs of #ff0000c0: 255,0,0,192
+3000 embeds: red green

@@ -50,6 +50,7 @@ $dot = Image::blank(1, 1, 'white');
 $chains = [
     'sharpen, sharpen' => fn (Image $i) => $i->sharpen()->sharpen(),
     'composite, sharpen' => fn (Image $i) => $i->composite($dot, 0, 0)->sharpen(),
+    'embed, blur' => fn (Image $i) => $i->embed(0, 0, 3, 2, 'white')->blur(0.3),
     'crop, rotate(90), flip(Vertical)' => fn (Image $i) => $i->crop(0, 0, 2, 1)->rotate(90)
         ->flip(Direction::Vertical),
     'composite, composite, rotate(90)' => fn (Image $i) => $i->composite($dot, 0, 0)->composite($dot, 1, 0)
@@ -142,6 +143,7 @@ bool(true)
 bool(true)
 sharpen, sharpen: all frames of 2x2, frame 0 blue, frame 1 red, linear, within the backstop
 composite, sharpen: all frames of 2x2, frame 0 blue, frame 1 red, linear, within the backstop
+embed, blur: all frames of 3x2, frame 0 blue, frame 1 red, linear, within the backstop
 crop, rotate(90), flip(Vertical): all frames of 1x2, frame 0 red, frame 1 blue, linear, within the backstop
 composite, composite, rotate(90): all frames of 2x2, frame 0 red, frame 1 blue, linear, within the backstop
 sharpen: Vips\TimeoutException: Image processing exceeded libvips.max_eval_time, early

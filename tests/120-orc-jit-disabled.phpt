@@ -29,12 +29,13 @@ $orcexec = fn (): int => count(array_filter(file('/proc/self/maps'), fn ($l) => 
 $work = function (): string {
     try {
         // Operations that libvips runs through orc when its SIMD support is on: reducev and reduceh
-        // (the shrinks resize() makes) and the integer convolution sharpen() builds. And the attention
+        // (the shrinks resize() makes) and the integer convolution sharpen() and blur() build. And the attention
         // search, whose vips_abs() compiles orc programs whether SIMD is on or not (8.12 to 8.14).
         $big = Image::fromString(file_get_contents(__DIR__ . '/images/big.png'));
         $big->resize(301, 211)->sharpen()->writeToString(Format::Png);
         $quad = Image::fromString(file_get_contents(__DIR__ . '/images/quad.jpg'));
         $quad->resize(200, 150)->sharpen()->writeToString(Format::Png);
+        $quad->blur(2)->writeToString(Format::Png);
         $quad->thumbnail(50, 50, Crop::Attention)->writeToString(Format::Png);
         $big->thumbnail(64, 48, Crop::Attention)->writeToString(Format::Png);
         return 'ok';

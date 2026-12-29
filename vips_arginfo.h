@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: e124058fd4927cb875b16305f74d3bf1cc586dd5 */
+ * Stub hash: 07cd050f60a2d1044080218a0932be5f9aa8460b */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Vips_Image___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -67,6 +67,14 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_crop, 0, 4, Vips
 	ZEND_ARG_TYPE_INFO(0, height, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_embed, 0, 4, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, x, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, y, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, width, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, height, IS_LONG, 0)
+	ZEND_ARG_TYPE_MASK(0, background, MAY_BE_ARRAY|MAY_BE_STRING, "\'transparent\'")
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_rotate, 0, 1, Vips\\Image, 0)
 	ZEND_ARG_TYPE_INFO(0, degrees, IS_DOUBLE, 0)
 	ZEND_ARG_TYPE_MASK(0, background, MAY_BE_ARRAY|MAY_BE_STRING, "\'transparent\'")
@@ -105,6 +113,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_sharpen, 0, 0, V
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, x1, IS_DOUBLE, 0, "2.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, m1, IS_DOUBLE, 0, "0.0")
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, m2, IS_DOUBLE, 0, "3.0")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_blur, 0, 1, Vips\\Image, 0)
+	ZEND_ARG_TYPE_INFO(0, sigma, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Vips_Image_stripMetadata, 0, 0, Vips\\Image, 0)
@@ -155,6 +167,7 @@ ZEND_METHOD(Vips_Image, colourspace);
 ZEND_METHOD(Vips_Image, thumbnail);
 ZEND_METHOD(Vips_Image, resize);
 ZEND_METHOD(Vips_Image, crop);
+ZEND_METHOD(Vips_Image, embed);
 ZEND_METHOD(Vips_Image, rotate);
 ZEND_METHOD(Vips_Image, flip);
 ZEND_METHOD(Vips_Image, autoOrient);
@@ -164,6 +177,7 @@ ZEND_METHOD(Vips_Image, flatten);
 ZEND_METHOD(Vips_Image, addAlpha);
 ZEND_METHOD(Vips_Image, toColourspace);
 ZEND_METHOD(Vips_Image, sharpen);
+ZEND_METHOD(Vips_Image, blur);
 ZEND_METHOD(Vips_Image, stripMetadata);
 ZEND_METHOD(Vips_Image, pixelAt);
 ZEND_METHOD(Vips_Image, writeToFile);
@@ -193,6 +207,7 @@ static const zend_function_entry class_Vips_Image_methods[] = {
 	ZEND_ME(Vips_Image, thumbnail, arginfo_class_Vips_Image_thumbnail, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, resize, arginfo_class_Vips_Image_resize, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, crop, arginfo_class_Vips_Image_crop, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, embed, arginfo_class_Vips_Image_embed, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, rotate, arginfo_class_Vips_Image_rotate, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, flip, arginfo_class_Vips_Image_flip, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, autoOrient, arginfo_class_Vips_Image_autoOrient, ZEND_ACC_PUBLIC)
@@ -202,6 +217,7 @@ static const zend_function_entry class_Vips_Image_methods[] = {
 	ZEND_ME(Vips_Image, addAlpha, arginfo_class_Vips_Image_addAlpha, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, toColourspace, arginfo_class_Vips_Image_toColourspace, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, sharpen, arginfo_class_Vips_Image_sharpen, ZEND_ACC_PUBLIC)
+	ZEND_ME(Vips_Image, blur, arginfo_class_Vips_Image_blur, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, stripMetadata, arginfo_class_Vips_Image_stripMetadata, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, pixelAt, arginfo_class_Vips_Image_pixelAt, ZEND_ACC_PUBLIC)
 	ZEND_ME(Vips_Image, writeToFile, arginfo_class_Vips_Image_writeToFile, ZEND_ACC_PUBLIC)

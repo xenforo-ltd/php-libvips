@@ -89,6 +89,9 @@ $pixel = $attention->rotate(90)->flip(Direction::Vertical)
 if (min($pixel) < 250) {
     throw new RuntimeException('Expected a white pixel in the composited region');
 }
+if ($attention->embed(1, 1, 18, 12, 'white')->blur(1)->pixelAt(0, 0)['alpha'] !== 255) {
+    throw new RuntimeException('Expected an opaque pixel in the padded and blurred image');
+}
 echo "Evaluated still attention thumbnail and transform pipeline\n";
 
 foreach ([Format::Gif, Format::Webp] as $format) {

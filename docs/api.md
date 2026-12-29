@@ -68,6 +68,7 @@ height). `$autoOrient` applies the EXIF orientation first.
 |---|---|
 | `resize(int $width, int $height)` | Scales to exactly this size. |
 | `crop(int $x, int $y, int $width, int $height)` | Cuts out an area. |
+| `embed(int $x, int $y, int $width, int $height, array\|string $background = 'transparent')` | Places the image at (`$x`, `$y`) of a canvas of this size: adds padding, cuts, or both. `$background` fills what the image doesn't cover. The result is 8-bit sRGB. |
 | `rotate(float $degrees, array\|string $background = 'transparent')` | Turns clockwise. Right angles move pixels; other angles resample to 8-bit sRGB and fill the corners with `$background`. |
 | `flip(Direction $direction)` | Mirrors `Horizontal`ly, `Vertical`ly, or `Both`. |
 | `autoOrient()` | Applies the EXIF orientation and resets it to 1. |
@@ -77,6 +78,7 @@ height). `$autoOrient` applies the EXIF orientation first.
 | `addAlpha()` | Adds an opaque alpha band, unless there is one. |
 | `toColourspace(string $space)` | `'srgb'`, `'b-w'`, `'cmyk'`, `'lab'`, `'scrgb'`, `'rgb16'` or `'grey16'`. |
 | `sharpen(float $sigma = 0.5, float $x1 = 2.0, float $m1 = 0.0, float $m2 = 3.0)` | Unsharp mask on the lightness, as libvips' `sharpen`. |
+| `blur(float $sigma)` | Gaussian blur. `$sigma` is the standard deviation in pixels, 0 to 100; the larger it is, the longer it takes. |
 | `stripMetadata(bool $keepIcc = true)` | Drops EXIF, XMP, IPTC, comments and orientation; keeps the frame layout, delays and loop count, and the colour profile when `$keepIcc`. |
 
 The result of a transform is checked against the INI limits too, so you can't, for example, enlarge an
