@@ -4,6 +4,16 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/). Before 1.0, minor versions may break compatibility.
 
+## [0.1.3] - 2026-12-29
+
+### Fixes
+
+- Resize correctly after compositing an animation onto a still of the same height
+
+### Documentation
+
+- Cover Docker and EL10 in the install guide, and correct the AVIF packages
+
 ## [0.1.2] - 2026-12-22
 
 ### Fixes
