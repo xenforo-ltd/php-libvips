@@ -38,17 +38,13 @@ int php_vips_frame_count(VipsImage *in)
 }
 
 /* A single frame keeps nothing that could make it read as an animation later: a page-height that
- * did not divide its old height could divide the new one. Takes over out. */
+ * matches its height, or does not divide it, could divide the height it is resized to. Takes over
+ * out. */
 static VipsImage *php_vips_per_frame_still(VipsImage *out)
 {
-	int page_height = 0;
 	VipsImage *copy;
 
 	if (vips_image_get_typeof(out, VIPS_META_PAGE_HEIGHT) == 0) {
-		return out;
-	}
-	if (vips_image_get_int(out, VIPS_META_PAGE_HEIGHT, &page_height) == 0 &&
-		page_height == vips_image_get_height(out)) {
 		return out;
 	}
 	vips_error_clear();
